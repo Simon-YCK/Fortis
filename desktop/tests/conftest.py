@@ -16,15 +16,39 @@ Hugging Face:
 - HIERARCHICAL_THRESHOLD_TOKENS / MAP_BATCH_TOKENS are set low so tests can
   trigger the map-reduce analysis path with small fixtures instead of
   needing genuinely huge documents.
-- The LLM itself (core.llm.chat) is monkeypatched per-test in
-  test_integration.py, not stubbed here, since different tests need
+- The LLM itself (core.routers.chat.chat, core.analysis.chat, ...) is
+  monkeypatched per-test, not stubbed here, since different tests need
   different canned responses.
+
+Hermetic model state (fix for fresh-clone self-test failures):
+
+- FORTIS_DATA_DIR / FORTIS_MODELS_DIR point at the temp dir, so the suite
+  never reads the developer's real models folder (%APPDATA%\\Fortis or
+  ~/.local/share/Fortis). Previously, whether a GGUF happened to be
+  downloaded there decided if engine._resolve() returned "llama" or "stub",
+  so 10 report tests passed on a machine with a model and failed on a fresh
+  clone - which made setup.sh / setup.ps1 abort before launching the app.
+  Worse, test_tiers_roles.py calls set_selection() / POST /api/model/select,
+  which wrote active_model.json into that real folder pointing at a fake
+  GGUF in a temp dir: the first run failed, every later run passed, and the
+  real app was left "selecting" a fake model.
+- FORTIS_LLM_BACKEND is forced to "auto" so a globally exported
+  FORTIS_LLM_BACKEND=stub (as the README suggests for running without
+  llama-cpp-python) cannot leak into the suite either.
+- The autouse fixture `simulated_loaded_model` makes the engine resolve to
+  "llama" by default: the suite tests the app as it behaves with a model
+  loaded (LLM calls are monkeypatched per test). Tests of the placeholder
+  report gate opt back into stub mode explicitly by monkeypatching
+  core.report_intent.is_stub_backend / core.routers.report._is_stub_backend.
 """
 import os
 import tempfile
 
 _tmp = tempfile.mkdtemp(prefix="fortis-test-")
 
+os.environ["FORTIS_DATA_DIR"] = _tmp
+os.environ["FORTIS_MODELS_DIR"] = os.path.join(_tmp, "models")
+os.environ["FORTIS_LLM_BACKEND"] = "auto"
 os.environ["EMBEDDING_BACKEND"] = "hash-stub"
 os.environ["DB_PATH"] = os.path.join(_tmp, "engagements.sqlite3")
 os.environ["CHROMA_PERSIST_DIR"] = os.path.join(_tmp, "chroma")
@@ -37,3 +61,19 @@ os.environ["RAG_LEVEL"] = "standard"
 os.environ["RERANK_BACKEND"] = "none"
 
 import pytest  # noqa: E402
+
+
+@pytest.fixture(autouse=True)
+def simulated_loaded_model(monkeypatch):
+    """Deterministic default: behave as if a model is loaded, independent of
+    what is (or is not) downloaded on the machine running the tests."""
+    import engine
+
+    def _resolve_with_model_present() -> str:
+        # An explicit engine.set_backend(...) in a test still wins; only the
+        # "auto" path (which looks at the models folder) is pinned.
+        active = engine.get_backend()
+        return active if active != "auto" else "llama"
+
+    monkeypatch.setattr(engine, "_resolve", _resolve_with_model_present)
+    yield
