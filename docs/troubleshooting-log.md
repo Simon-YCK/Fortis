@@ -168,7 +168,7 @@ Evidence (macOS, 2026-12-06):
 | Before (upstream 20dfe52) | After (this fix) |
 |---|---|
 | ![](evidence/T-01/02-before-setup-aborts.png) | ![](evidence/T-01/08-after-setup-launches.png) |
-| ![](evidence/T-01/03-before-fail-then-masked.png) | ![](evidence/T-01/06-after-244-twice-folder-clean.png) |
+| ![](evidence/T-01/03b-before-masked-second-run.png) | ![](evidence/T-01/06-after-244-twice-folder-clean.png) |
 
 Further: [no model present](evidence/T-01/01-before-no-model.png) ·
 [polluted state file](evidence/T-01/03a-before-polluted-state.png) ·
