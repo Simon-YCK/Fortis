@@ -20,6 +20,18 @@ from server.app import create_server, PORT  # noqa: E402
 _server = None
 _server_thread = None
 
+# The first launch downloads the embedding model (~130 MB) inside server
+# startup, which can take minutes on a slow link; the previous fixed budget
+# (~10 s) gave up long before that. Override with FORTIS_STARTUP_TIMEOUT.
+STARTUP_TIMEOUT_S = float(os.getenv("FORTIS_STARTUP_TIMEOUT", "300"))
+
+# Health checks go straight to the loopback server. urllib otherwise honours
+# HTTP(S)_PROXY and, on macOS, the system proxy settings - which do not
+# exclude 127.0.0.1 by default - so a local proxy/VPN app turned "connection
+# refused" into "HTTP Error 503" and could fail the check even once the
+# server was up.
+_LOOPBACK_OPENER = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
 
 def _shutdown_server():
     global _server, _server_thread
@@ -156,6 +168,46 @@ def _inject_external_link_handler(window) -> None:
         pass
 
 
+def _wait_for_server(
+    app_url: str,
+    server_thread=None,
+    timeout: float = STARTUP_TIMEOUT_S,
+    interval: float = 0.25,
+    progress_every: float = 10.0,
+):
+    """Poll <app_url>/health without any proxy until it answers 200.
+
+    Returns (ok, error). Gives up early if the server thread has died, and
+    otherwise after *timeout* seconds; prints a progress line every
+    *progress_every* seconds so a slow first launch does not look hung.
+    """
+    start = time.monotonic()
+    deadline = start + timeout
+    next_progress = start + progress_every
+    last_error = None
+    while True:
+        try:
+            with _LOOPBACK_OPENER.open(app_url + "/health", timeout=2) as resp:
+                if resp.status == 200:
+                    return True, None
+                last_error = f"HTTP {resp.status}"
+        except Exception as e:  # refused, timeout, HTTP error while starting
+            last_error = str(e)
+        if server_thread is not None and not server_thread.is_alive():
+            return False, f"Server stopped during startup. Last error: {last_error}"
+        now = time.monotonic()
+        if now >= deadline:
+            return False, f"No response after {timeout:.0f}s. Last error: {last_error}"
+        if now >= next_progress:
+            print(
+                f"  [..] Still starting Fortis ({now - start:.0f}s). The first launch "
+                "downloads the embedding model (~130 MB)...",
+                file=sys.stderr,
+            )
+            next_progress += progress_every
+        time.sleep(interval)
+
+
 def main() -> None:
     global _server, _server_thread
 
@@ -177,16 +229,8 @@ def main() -> None:
     _server_thread = threading.Thread(target=_server.run, daemon=True)
     _server_thread.start()
 
-    health_ok = False
-    health_error = None
-    for _ in range(50):
-        try:
-            urllib.request.urlopen(app_url + "/health", timeout=1)
-            health_ok = True
-            break
-        except Exception as e:
-            health_error = str(e)
-            time.sleep(0.2)
+    print("  [..] Starting local server (first launch may take a few minutes)...", file=sys.stderr)
+    health_ok, health_error = _wait_for_server(app_url, _server_thread)
 
     if args.headless:
         if not health_ok:

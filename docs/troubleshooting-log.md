@@ -14,6 +14,7 @@ entries are added at the bottom. Each entry links to the commit that fixes it.
 | T-03 | Qwen3.5 GGUFs may not load with the prebuilt llama-cpp-python wheel | High (blocks inference) | Open, needs testing on target machine |
 | T-04 | Stale / inconsistent docs and config | Low | Open |
 | T-05 | Thin MITRE ATT&CK seed corpus | Medium (answer quality) | Open, candidate enhancement |
+| T-06 | First launch shows "Server Failed to Start" (HTTP 503) | High (blocks first launch) | **Fixed** |
 
 ---
 
@@ -226,6 +227,132 @@ Further: [no model present](evidence/T-01/01-before-no-model.png) ·
 - `core/frameworks/mitre_attack.json` holds 11 tactics (ATT&CK Enterprise
   has 14) and 28 techniques (Enterprise has a few hundred techniques and
   sub-techniques), which limits ATT&CK-mapping answers.
+
+---
+
+## T-06: First launch shows "Server Failed to Start" (HTTP 503)
+
+**Date found / fixed:** 2026-12-06
+**Status:** Fixed
+
+### Symptom
+
+After T-01 was fixed, `bash setup.sh` passed the self-test and printed
+`Starting Fortis...`, but the window showed **"Fortis Server Failed to
+Start ... Health check failed after retries. Last error: HTTP Error 503:
+Service Unavailable"**. Running `bash setup.sh` again a few minutes later
+opened the app normally.
+
+### Reproduction
+
+macOS, Python 3.13.9, first launch on a machine that had never run Fortis
+(console: `evidence/T-06/T06-first-launch-console.txt`):
+
+```
+Seeding framework reference corpus: [...]
+Fortis server failed to start at http://127.0.0.1:8757: HTTP Error 503
+... GET https://huggingface.co/api/models/BAAI/bge-small-en-v1.5 ...
+model.safetensors: ... 133MB / 133MB
+WARNING:core.main:Using built-in stub responses (no model loaded).
+```
+
+The failure is logged *before* the embedding-model download; startup only
+completes after it.
+
+### Diagnosis
+
+1. **Startup does slow work on first launch.** The FastAPI startup hook
+   (`core/main.py`) seeds the framework corpus, which needs the embedding
+   model `BAAI/bge-small-en-v1.5` (~130 MB). On a first launch it is
+   downloaded from Hugging Face inside startup, so the server does not answer
+   until the download finishes.
+2. **The launcher gave up after about 10 seconds.** `desktop/app.py` polled
+   `/health` 50 times with a 0.2 s sleep, then showed the error window. The
+   server kept starting in the background, but the window had already failed.
+   The second launch worked only because the model was then cached.
+3. **Why 503 and not "connection refused"?** A server that is not listening
+   yet should give "connection refused". The machine had a system HTTP/HTTPS
+   proxy enabled (`scutil --proxy`: `HTTPProxy 127.0.0.1`, port 1082; a local
+   proxy/VPN app), and its exception list did not include `127.0.0.1`.
+   Python's `urllib` follows the macOS system proxy settings (and the
+   `HTTP(S)_PROXY` variables on any OS) and has no built-in exception for
+   loopback addresses, so the health check to `127.0.0.1:8757` was sent to the
+   proxy, which answered 503 because it could not reach the server either.
+   Besides making the error misleading, this means the check can fail even
+   when the server is up (proxy app stalled or quit while the system setting
+   stays on).
+4. Reproduced on Linux with the original launcher, using a delayed startup
+   in place of the download and a stand-in proxy that answers 503:
+   - 30 s slow startup, no proxy → `failed to start ... Connection refused`
+   - fast startup, proxy set → `failed to start ... HTTP Error 503`
+
+### Root cause
+
+A fixed ~10 s startup budget that is far shorter than a first launch needs,
+combined with a health check that honoured proxy settings for a loopback
+address.
+
+### Fix
+
+`desktop/app.py`:
+
+- New `_wait_for_server()` polls `/health` through an opener with an empty
+  `ProxyHandler`, so loopback checks never go through a proxy.
+- It waits up to `STARTUP_TIMEOUT_S` (default 300 s, override with
+  `FORTIS_STARTUP_TIMEOUT`) instead of a fixed ~10 s. It stops early if the
+  server thread has died, so a real crash still fails fast.
+- It prints progress every 10 s (`Still starting Fortis (20s). The first
+  launch downloads the embedding model (~130 MB)...`) so a slow first launch
+  does not look hung.
+
+`desktop/tests/test_startup_health.py` (new, 6 tests): plain `urllib` to
+127.0.0.1 goes through a proxy and gets 503 (documents the failure mode);
+the new check bypasses the proxy; it waits for a slow startup; it gives up
+after the timeout; it stops early when the server thread dies; the default
+budget is at least 120 s.
+
+Alternatives considered:
+
+- *Only raise the retry count.* Rejected: still a guess at download speed,
+  and does not fix the proxy routing.
+- *Pre-download the embedding model in `setup.sh` / `setup.ps1`.* Useful,
+  but does not help when the cache is cleared or the app is launched
+  without setup; possible follow-up.
+- *Move framework seeding out of startup into a background task.* Better
+  long-term (window opens at once), but a larger change to `core/` with its
+  own failure modes (queries before seeding finishes); possible follow-up.
+- *Ask users to add 127.0.0.1 to their proxy exceptions.* Not something an
+  app can rely on.
+
+### Verification
+
+Original vs fixed launcher, headless mode (Linux, stand-in 503 proxy,
+startup delayed to simulate the model download):
+
+| Scenario | Original | Fixed |
+|----------|----------|-------|
+| 30 s slow startup, no proxy | `failed ... Connection refused` | progress at 10/20/30 s, then `server running` |
+| Fast startup, proxy answers 503 | `failed ... HTTP Error 503` | `server running` |
+| 30 s slow startup + proxy answers 503 | n/a | progress at 10/20/30 s, then `server running` |
+| Full test suite, run twice | 244 passed | 250 passed (244 + 6 new) |
+
+Evidence (macOS):
+
+| Before | After |
+|---|---|
+| ![](evidence/T-06/T06-first-launch-health-check-503.png) | ![](evidence/T-06/T06-after-first-launch-ok.png) |
+
+Further: [first-launch console log](evidence/T-06/T06-first-launch-console.txt) ·
+[urllib uses the system proxy for 127.0.0.1](evidence/T-06/T06-before-urllib-uses-proxy.png) ·
+[tests after fix](evidence/T-06/T06-after-tests.png)
+
+### Related note (privacy)
+
+With a system proxy that does not exclude loopback, the app window's own
+traffic to `127.0.0.1` (documents, chats, reports) may also pass through
+the proxy app. Fortis says everything stays on the machine; users of a
+proxy/VPN app should add `127.0.0.1` and `localhost` to its bypass list.
+Tracked together with T-02.
 
 ---
 
