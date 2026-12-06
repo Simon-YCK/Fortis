@@ -173,7 +173,7 @@ Evidence (macOS, 2026-12-06):
 Further: [no model present](evidence/T-01/01-before-no-model.png) ·
 [polluted state file](evidence/T-01/03a-before-polluted-state.png) ·
 [root cause](evidence/T-01/04-before-root-cause.png) ·
-[patch applied](evidence/T-01/05-after-patch-applied.png) ·
+[patch applied](evidence/T-01/05-after-patch-applied_1.png) ·
 [regression tests](evidence/T-01/07-after-regression-tests.png) ·
 [5 consecutive runs](evidence/T-01/07c-after-5-consecutive-runs.png)
 
