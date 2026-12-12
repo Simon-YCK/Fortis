@@ -11,10 +11,12 @@ entries are added at the bottom. Each entry links to the commit that fixes it.
 |----|-------|----------|--------|
 | T-01 | Setup aborts on a fresh clone: self-test depends on a downloaded model | Critical (blocks deployment) | **Fixed** |
 | T-02 | Local API has no auth and allows any CORS origin | High (security) | Open |
-| T-03 | Qwen3.5 GGUFs may not load with the prebuilt llama-cpp-python wheel | High (blocks inference) | Open, needs testing on target machine |
+| T-03 | Qwen3.5 GGUFs may not load with the prebuilt llama-cpp-python wheel | High (blocks inference) | **Verified OK** (macOS, 2B tier) |
 | T-04 | Stale / inconsistent docs and config | Low | Open |
 | T-05 | Thin MITRE ATT&CK seed corpus | Medium (answer quality) | Open, candidate enhancement |
 | T-06 | First launch shows "Server Failed to Start" (HTTP 503) | High (blocks first launch) | **Fixed** |
+| T-07 | Model dialog: "Chat & analysis" lists no models on any machine | Medium (UX, hides main role) | Open |
+| T-08 | macOS hardware detection: RAM always 8 GB, NVIDIA-only VRAM, GPU unused | High (wrong tier, slow) | Open |
 
 ---
 
@@ -196,16 +198,83 @@ Further: [no model present](evidence/T-01/01-before-no-model.png) ·
 
 ## T-03: Qwen3.5 GGUFs may not load with the prebuilt llama-cpp-python wheel
 
-**Status:** Open, needs testing on the target machine
+**Date tested:** 2026-12-12
+**Status:** Verified, works on the test machine (no fix needed)
 
-- The default tiers use Qwen3.5 GGUFs (architecture `qwen35`). Older
-  llama.cpp builds fail with `unknown model architecture: 'qwen35'`.
-- The setup scripts install whichever prebuilt wheel the llama-cpp-python
-  index offers for the local Python version; its bundled llama.cpp may
-  predate `qwen35` support.
-- To test: download the 4B tier and send a first chat message. If it fails,
-  record the exact error here, then try a newer wheel or a non-Qwen3.5 tier
-  (e.g. `3b-llama`).
+### Concern
+
+The default tiers use Qwen3.5 GGUFs (architecture `qwen35`). llama.cpp
+builds older than its Qwen3.5 support fail with
+`unknown model architecture: 'qwen35'`, and the setup scripts install
+whichever prebuilt llama-cpp-python wheel the index offers, whose bundled
+llama.cpp could predate that support.
+
+### Test
+
+Environment: Apple M3 Pro, 18 GB RAM, macOS, Python 3.13.9,
+llama-cpp-python `0.3.38` from the CPU wheel index (installed by
+`setup.sh`).
+
+1. The 4B tier could not be selected in the Model dialog (see T-07, T-08),
+   so the **Qwen3.5 2B** tier (`Qwen3.5-2B-Q4_K_M.gguf`, same `qwen35`
+   architecture) was downloaded instead.
+2. New engagement, first message:
+   `Explain the OWASP Top 10 in 5 short bullet points.`
+3. Second message in the same engagement:
+   `What is the difference between IDS and IPS? Answer in 3 sentences.`
+
+### Result
+
+```
+INFO:engine.llama_engine:Loading GGUF: Qwen3.5-2B-Q4_K_M.gguf (n_gpu_layers=0, n_ctx=8192, n_threads=12, n_batch=512)
+INFO:engine.llama_engine:Model ready in 5.7s (n_gpu_layers=0)
+```
+
+| Measure | Value |
+|---|---|
+| Architecture `qwen35` loads | Yes, no error |
+| Model load time | 5.7 s |
+| First answer (includes load) | ~16 s |
+| Second answer (model already loaded) | ~4 s |
+| GPU layers offloaded | 0 (CPU only, see T-08) |
+
+The prebuilt wheel supports Qwen3.5, so Fortis is operational with a real
+local model on this machine. Not yet tested: the 4B tier (blocked by
+T-07/T-08) and Windows/NVIDIA machines.
+
+Evidence: [environment](evidence/T-03/T03-01-environment.png) ·
+[installed versions](evidence/T-03/T03-01-environment.txt) ·
+[model dialog](evidence/T-03/T03-02-model-dialog.png) ·
+[download done](evidence/T-03/T03-03-download-done.png) ·
+[first answer](evidence/T-03/T03-04-first-answer.png) ·
+[second answer](evidence/T-03/T03-05-second-answer.png)
+
+### Answer-quality observations (input to Stage 2)
+
+Both answers were produced, but their content has problems that Stage 2
+should measure:
+
+- **Outdated or invented categories.** Fortis's own corpus
+  (`core/frameworks/owasp_top10.json`) holds the OWASP Top 10:2025 list,
+  but the answer used older names ("Broken Authentication") and an
+  invented category ("Insecure Subresource Integrity (SRI)").
+- **Retrieved context presented as the user's words.** Both answers say
+  "the controls/framework references you provided", although the user gave
+  none. `core/rag.py` `build_chat_messages()` puts the retrieved framework
+  text inside the **user** message and ends it with "using the framework
+  references above", so the model treats retrieval output as user input.
+- **Irrelevant control mappings.** The retrieved controls (NIST 800-53
+  SI-10 Information Input Validation, AC-3, MITRE ATT&CK T1087 Account
+  Discovery) were mapped onto unrelated topics (authentication, IDS/IPS).
+  The persona tells the model to "always tie advice to a named control",
+  which pushes it to use whatever was retrieved.
+- **Instructions not followed.** "5 short bullet points" and "3
+  sentences" both produced long multi-section answers, each opening with
+  an unrequested scope disclaimer (from the persona's "explain that this
+  deployment is a document/config-review advisor" rule).
+
+Candidate causes to separate in Stage 2: model size (2B), retrieval
+quality (top-k framework hits for the query), and prompt construction.
 
 ## T-04: Stale / inconsistent docs and config
 
@@ -353,6 +422,61 @@ traffic to `127.0.0.1` (documents, chats, reports) may also pass through
 the proxy app. Fortis says everything stays on the machine; users of a
 proxy/VPN app should add `127.0.0.1` and `localhost` to its bypass list.
 Tracked together with T-02.
+
+---
+
+## T-07: Model dialog shows no models for "Chat & analysis"
+
+**Date found:** 2026-12-12
+**Status:** Open
+
+- The Model dialog shows **"No tiers available for this role."** under
+  CHAT & ANALYSIS, the main role, on every machine.
+- Cause: the dialog groups tiers by role names
+  (`server/static/index.html`, group `chat` uses `roles: ['general']`), but
+  the tier catalogue (`engine/model_manager.py`) tags chat tiers with
+  `"chat"`. No tier carries `"general"`, so the group is always empty.
+- Impact: users cannot see or pick the recommended chat model there; it
+  only appears under other roles. Only one model is active at a time, so
+  picking it under another role still works, which hides the bug.
+- Fix direction: use `['chat']` for the group (or add `"general"` to the
+  chat tiers) and add a test that every dialog group has at least one tier.
+
+Evidence: [model dialog](evidence/T-03/T03-02-model-dialog.png)
+
+## T-08: macOS hardware detection is wrong, and the GPU is never used
+
+**Date found:** 2026-12-12
+**Status:** Open
+
+Test machine: Apple M3 Pro, **18 GB** RAM. The Model dialog reported
+"Detected: no NVIDIA GPU · **8 GB RAM** → suggested: 2B".
+
+1. **RAM is always 8 GB on macOS.** `engine/hardware.py` `_ram_gb()` reads
+   `/proc/meminfo`, which exists only on Linux. On macOS the read fails and
+   the function returns its hard-coded fallback, `8.0`.
+2. **VRAM is NVIDIA-only.** `_vram_gb()` only queries NVIDIA, so Apple
+   Silicon reports 0 GB, although its GPU shares the system's unified
+   memory. The dialog disables any tier with `min_vram_gb > 0` when VRAM is
+   0, so the default **4B tier cannot be selected** ("This tier may not fit
+   this machine"), even on CPU, where the limit that matters is RAM.
+3. **The GPU is never used on a Mac.** `engine/llama_engine.py`
+   `_auto_gpu_layers()` returns 0 unless CUDA is usable, so llama.cpp runs
+   CPU-only (`n_gpu_layers=0` in the T-03 log) and Apple's Metal GPU is
+   idle.
+
+Impact: Mac users are steered to a smaller, lower-quality model and get
+slower answers than their hardware allows.
+
+Fix direction: read RAM via `sysctl hw.memsize` on macOS; treat Apple
+Silicon unified memory as usable for offload; allow GPU offload when the
+installed llama.cpp build supports Metal; base the "fits" check on RAM
+when there is no dedicated GPU. Measure answer time before and after
+(candidate performance enhancement).
+
+Evidence: [environment](evidence/T-03/T03-01-environment.png) ·
+[model dialog](evidence/T-03/T03-02-model-dialog.png) ·
+[CPU-only load log](evidence/T-03/T03-04-first-answer.png)
 
 ---
 

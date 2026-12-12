@@ -1,0 +1,10 @@
+T-03 test environment (2026-12-12)
+
+CPU:     Apple M3 Pro            (sysctl -n machdep.cpu.brand_string, see T03-01-environment.png)
+RAM:     18 GB                   (sysctl -n hw.memsize, see T03-01-environment.png)
+Python:  3.13.9                  (setup.sh output)
+llama-cpp-python: 0.3.38         (.venv/lib/python3.13/site-packages/llama_cpp_python-0.3.38.dist-info/METADATA)
+Installed by setup.sh from https://abetlen.github.io/llama-cpp-python/whl/cpu
+Model:   Qwen3.5-2B-Q4_K_M.gguf  (tier "2b", unsloth/Qwen3.5-2B-GGUF)
+
+Fortis Model dialog reported: "no NVIDIA GPU · 8 GB RAM -> suggested: 2B" (see T-08).
