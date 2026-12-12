@@ -15,7 +15,7 @@ entries are added at the bottom. Each entry links to the commit that fixes it.
 | T-04 | Stale / inconsistent docs and config | Low | Open |
 | T-05 | Thin MITRE ATT&CK seed corpus | Medium (answer quality) | Open, candidate enhancement |
 | T-06 | First launch shows "Server Failed to Start" (HTTP 503) | High (blocks first launch) | **Fixed** |
-| T-07 | Model dialog: "Chat & analysis" lists no models on any machine | Medium (UX, hides main role) | Open |
+| T-07 | Model dialog: "Chat & analysis" lists no models on any machine | Medium (UX, hides main role) | **Fixed** |
 | T-08 | macOS hardware detection: RAM always 8 GB, NVIDIA-only VRAM, GPU unused | High (wrong tier, slow) | Open |
 
 ---
@@ -427,22 +427,48 @@ Tracked together with T-02.
 
 ## T-07: Model dialog shows no models for "Chat & analysis"
 
-**Date found:** 2026-12-12
-**Status:** Open
+**Date found / fixed:** 2026-12-12
+**Status:** Fixed
 
-- The Model dialog shows **"No tiers available for this role."** under
-  CHAT & ANALYSIS, the main role, on every machine.
-- Cause: the dialog groups tiers by role names
-  (`server/static/index.html`, group `chat` uses `roles: ['general']`), but
-  the tier catalogue (`engine/model_manager.py`) tags chat tiers with
-  `"chat"`. No tier carries `"general"`, so the group is always empty.
-- Impact: users cannot see or pick the recommended chat model there; it
-  only appears under other roles. Only one model is active at a time, so
-  picking it under another role still works, which hides the bug.
-- Fix direction: use `['chat']` for the group (or add `"general"` to the
-  chat tiers) and add a test that every dialog group has at least one tier.
+### Symptom
 
-Evidence: [model dialog](evidence/T-03/T03-02-model-dialog.png)
+The Model dialog shows **"No tiers available for this role."** under
+CHAT & ANALYSIS, the main role, on every machine.
+
+### Diagnosis
+
+- The dialog groups tiers by role name (`server/static/index.html`,
+  `roleGroups`). The chat group used `roles: ['general']`.
+- The tier catalogue (`engine/model_manager.py`, `TIERS`) tags chat tiers
+  with `"chat"`; no tier carries `"general"`, so the group was always empty.
+- `general` is a different thing: the name of the chat **persona** preset
+  (the "General" drop-down next to the message box, `ROLE_PRESETS` in
+  `core/rag.py`). The two role vocabularies were mixed up.
+- Only one model is active at a time, so picking a chat-capable tier under
+  another group (e.g. OSINT / CTI) still worked, which hid the bug.
+
+### Fix
+
+- `server/static/index.html`: the chat group uses `roles: ['chat']`.
+- `desktop/tests/test_model_dialog_roles.py` (new, 3 tests) parses
+  `roleGroups` from `index.html` and checks it against `TIERS` both ways:
+  every dialog group lists at least one tier, the chat group shows the 2B
+  and 4B chat tiers, and every role used by a tier appears in some group.
+
+Alternative considered: add `"general"` to the chat tiers' roles. Rejected:
+it would tie the model catalogue to the persona vocabulary and keep the two
+meanings of "role" mixed.
+
+### Verification
+
+| Check | Before | After |
+|---|---|---|
+| New tests against the original `index.html` | 3 failed (`dialog groups with no tiers: ['chat']`) | 3 passed |
+| Full test suite | 250 passed | 253 passed |
+| Model dialog, CHAT & ANALYSIS | "No tiers available for this role." | lists the chat tiers |
+
+Evidence: [before](evidence/T-03/T03-02-model-dialog.png) ·
+[after](evidence/T-07/T07-after-model-dialog.png)
 
 ## T-08: macOS hardware detection is wrong, and the GPU is never used
 
