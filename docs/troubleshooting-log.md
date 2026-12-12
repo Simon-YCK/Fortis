@@ -16,7 +16,7 @@ entries are added at the bottom. Each entry links to the commit that fixes it.
 | T-05 | Thin MITRE ATT&CK seed corpus | Medium (answer quality) | Open, candidate enhancement |
 | T-06 | First launch shows "Server Failed to Start" (HTTP 503) | High (blocks first launch) | **Fixed** |
 | T-07 | Model dialog: "Chat & analysis" lists no models on any machine | Medium (UX, hides main role) | **Fixed** |
-| T-08 | macOS hardware detection: RAM always 8 GB, NVIDIA-only VRAM, GPU unused | High (wrong tier, slow) | Open |
+| T-08 | macOS hardware detection: RAM always 8 GB, NVIDIA-only VRAM, GPU unused | High (wrong tier, slow) | **Fixed** |
 
 ---
 
@@ -472,37 +472,138 @@ Evidence: [before](evidence/T-03/T03-02-model-dialog.png) ·
 
 ## T-08: macOS hardware detection is wrong, and the GPU is never used
 
-**Date found:** 2026-12-12
-**Status:** Open
+**Date found / fixed:** 2026-12-12
+**Status:** Fixed
 
-Test machine: Apple M3 Pro, **18 GB** RAM. The Model dialog reported
-"Detected: no NVIDIA GPU · **8 GB RAM** → suggested: 2B".
+### Symptom
+
+Test machine: Apple M3 Pro, **18 GB** RAM, llama-cpp-python 0.3.38. The
+Model dialog reported "Detected: no NVIDIA GPU · **8 GB RAM** → suggested:
+2B", the default 4B tier was greyed out ("This tier may not fit this
+machine"), and models loaded with `n_gpu_layers=0`.
+
+### Diagnosis
 
 1. **RAM is always 8 GB on macOS.** `engine/hardware.py` `_ram_gb()` reads
    `/proc/meminfo`, which exists only on Linux. On macOS the read fails and
    the function returns its hard-coded fallback, `8.0`.
-2. **VRAM is NVIDIA-only.** `_vram_gb()` only queries NVIDIA, so Apple
-   Silicon reports 0 GB, although its GPU shares the system's unified
-   memory. The dialog disables any tier with `min_vram_gb > 0` when VRAM is
-   0, so the default **4B tier cannot be selected** ("This tier may not fit
-   this machine"), even on CPU, where the limit that matters is RAM.
+2. **GPU memory is NVIDIA-only.** `_vram_gb()` only queries NVIDIA, so Apple
+   Silicon reports 0 GB, although its GPU shares unified memory. The dialog
+   (in the browser) disabled any tier with `min_vram_gb > 0` when VRAM was
+   0, so 4B could not be picked, even for CPU use, where RAM is what limits.
 3. **The GPU is never used on a Mac.** `engine/llama_engine.py`
-   `_auto_gpu_layers()` returns 0 unless CUDA is usable, so llama.cpp runs
-   CPU-only (`n_gpu_layers=0` in the T-03 log) and Apple's Metal GPU is
-   idle.
+   `_auto_gpu_layers()` returned 0 unless CUDA was usable, so llama.cpp ran
+   CPU-only. The installed wheel does support Metal:
+   `llama_cpp.llama_supports_gpu_offload()` is `True` and it reports
+   `GPU name: MTL0 (Apple M3 Pro)`.
 
-Impact: Mac users are steered to a smaller, lower-quality model and get
-slower answers than their hardware allows.
+### Fix
 
-Fix direction: read RAM via `sysctl hw.memsize` on macOS; treat Apple
-Silicon unified memory as usable for offload; allow GPU offload when the
-installed llama.cpp build supports Metal; base the "fits" check on RAM
-when there is no dedicated GPU. Measure answer time before and after
-(candidate performance enhancement).
+`engine/hardware.py`:
 
-Evidence: [environment](evidence/T-03/T03-01-environment.png) ·
-[model dialog](evidence/T-03/T03-02-model-dialog.png) ·
-[CPU-only load log](evidence/T-03/T03-04-first-answer.png)
+- `_ram_gb()` reads `sysctl -n hw.memsize` on macOS, then falls back to
+  `os.sysconf` before the 8 GB default.
+- `Hardware` gains `metal` (Apple Silicon + Metal-capable llama.cpp build,
+  `can_use_metal()`) and `gpu_mem_gb`: NVIDIA VRAM, else 66 % of unified
+  memory on Apple Silicon (`METAL_GPU_MEM_FRACTION`), else 0.
+- `tier_fits()` decides whether a tier can run: GPU memory covers
+  `min_vram_gb`, or RAM covers model + KV cache (35 %) + 4 GB reserve for
+  CPU-only use. `suggest_tiers()` uses `gpu_mem_gb`.
+
+`engine/model_manager.py` / `server/app.py`: `tier_status()` returns a
+server-side `fits` per tier; `server/static/index.html` uses it (older
+servers fall back to the old rule) and shows "Apple GPU (Metal, ~N GB of
+unified memory)" and "all layers offloaded (Metal)".
+
+`engine/llama_engine.py`: `_auto_gpu_layers()` sizes offload from the
+Metal budget when CUDA is absent; `_backend_wheel()` reports `metal`; a
+failed Metal load steps down the existing ladder to CPU (Metal errors are
+generic, e.g. "Failed to load model from file", not CUDA OOM text).
+
+**Exit crash found while verifying.** With the model on Metal, closing the
+app aborted (`evidence/T-08/T08-05-exit-abort-before.log`):
+
+```
+Exception ignored in: <function Llama.__del__ ...>
+TypeError: 'NoneType' object is not callable
+ggml-metal-device.m:1041: GGML_ASSERT([rsets->data count] == 0) failed
+zsh: abort      bash setup.sh
+```
+
+The model was only freed by `Llama.__del__` during interpreter teardown,
+when module globals were already gone, so its GPU buffers were never
+released and llama.cpp's Metal backend asserted at exit. Fix: new
+`llama_engine.close_model()` (idempotent, never raises, gives up on the
+lock after 5 s) called from the launcher's `_shutdown_server()`, i.e. while
+the interpreter is fully alive. Before T-08 the model never touched Metal,
+so the crash could not happen; it is a consequence of enabling the GPU.
+
+Tests: `desktop/tests/test_macos_hardware.py` (14) and
+`test_shutdown_frees_model.py` (5). `conftest.py` pins `can_use_metal` to
+False by default so the suite gives the same result on a Metal Mac as on
+Linux (same principle as T-01); two contract tests were updated for the new
+`metal` / `gpu_mem_gb` fields and the `metal` backend value. The new
+hardware tests cannot even import against the original code (`tier_fits`
+did not exist).
+
+Alternatives considered:
+
+- *Lower `min_vram_gb` for 4B.* Rejected: hides the problem and would let
+  4B through on 8 GB machines without a GPU.
+- *Use Metal's real `recommendedMaxWorkingSetSize`.* More accurate (llama.cpp
+  reports 14302 MB = 78 % of 18 GB here), but it is only printed by
+  llama.cpp's Metal init, not exposed through llama-cpp-python. The 66 %
+  estimate is conservative.
+
+### Verification
+
+| Check | Before | After |
+|---|---|---|
+| Dialog hardware line | "no NVIDIA GPU · 8 GB RAM → suggested: 2b" | "Apple GPU (Metal, ~11.9 GB of unified memory) · 18 GB RAM" |
+| 4B tier | greyed out | selectable (all tiers fit) |
+| `n_gpu_layers` at load | 0 | 999 (all layers on Metal) |
+| In-app load, 2B | `Model ready in 5.7s` | `Model ready in 0.7s` |
+| In-app load, 4B | could not be selected | `Model ready in 0.4–0.6s` |
+| Closing the app after a Metal chat | abort (`GGML_ASSERT`) | clean exit, no errors |
+| Test suite | 253 passed | 272 passed (twice) |
+
+Generation speed, `tools/bench_gpu_offload.py` (new): same prompt, 160 max
+tokens, median of 3 runs after a warm-up, n_ctx 4096:
+
+| Model | n_gpu_layers | Load (s) | Answer (s) | Tokens/s |
+|---|---|---|---|---|
+| Qwen3.5 2B Q4_K_M | 0 (CPU) | 1.6 | 1.25 | 62.4 |
+| Qwen3.5 2B Q4_K_M | 999 (Metal) | 0.2 | 0.93 | 75.5 |
+| Qwen3.5 4B Q4_K_M | 0 (CPU) | 3.9 | 4.23 | 24.6 |
+| Qwen3.5 4B Q4_K_M | 999 (Metal) | 0.3 | 4.16 | 29.8 |
+
+### Interpretation and limits
+
+- The main user-facing gain is **access to the larger model**: before, an
+  18 GB Mac was steered to 2B; now 4B (or larger) is usable, which matters
+  for the answer-quality problems recorded under T-03.
+- Load time drops 8–13x. Token generation is only **~1.2x faster** on
+  Metal: the M3 Pro CPU is already fast for small models, and this
+  benchmark uses a short prompt, so it mostly measures token-by-token
+  generation. Real Fortis prompts include several thousand tokens of
+  retrieved framework text, where GPU prompt processing should matter more;
+  that is not measured yet (planned as a latency metric in Stage 2).
+- With `gpu_mem_gb` ≈ 11.9 GB the suggestion matrix now recommends Llama
+  3.1 8B for chat. That follows the existing ≥ 5.5 GB rule; the tier's
+  label ("RTX 4050-class") reads oddly on a Mac.
+- `n_threads=12` counts the M3 Pro's efficiency cores; tuning threads is a
+  possible follow-up, not done here.
+
+Evidence: [dialog, 4B selectable](evidence/T-08/T08-02-model-dialog.png) ·
+[dialog header, 18 GB + Metal](evidence/T-08/T08-02b-model-dialog-header.png) ·
+[chat on Metal](evidence/T-08/T08-03-chat-on-metal.png) ·
+[bench 2B](evidence/T-08/T08-01-bench-2b.png) ·
+[bench 4B](evidence/T-08/T08-04-bench-4b.png) ·
+[exit abort, before](evidence/T-08/T08-05-exit-abort-before.log) ·
+[clean exit, after (log)](evidence/T-08/T08-06-exit-clean-after.log) ·
+[clean exit, after](evidence/T-08/T08-06-exit-clean-after.png) ·
+before: [dialog](evidence/T-03/T03-02-model-dialog.png),
+[CPU-only load](evidence/T-03/T03-04-first-answer.png)
 
 ---
 

@@ -175,8 +175,14 @@ def list_local_models() -> list:
         return []
 
 
-def tier_status() -> dict:
-    """tier_id -> {label, size_gb, downloaded, active, roles, min_vram_gb, n_ctx} for the UI picker."""
+def tier_status(hw=None) -> dict:
+    """tier_id -> {label, size_gb, downloaded, active, roles, min_vram_gb, n_ctx, fits}
+    for the UI picker. `fits` (engine.hardware.tier_fits) is decided here, not
+    in the browser, so CPU-only and Apple Silicon machines are judged on RAM /
+    unified memory instead of NVIDIA VRAM alone (T-08)."""
+    from engine.hardware import detect, tier_fits
+    if hw is None:
+        hw = detect()
     local = {m["name"].lower() for m in list_local_models()}
     active = current_selection()
     sel = active and os.path.basename(active).lower()
@@ -194,6 +200,7 @@ def tier_status() -> dict:
             "roles": info["roles"],
             "min_vram_gb": info["min_vram_gb"],
             "n_ctx": info["n_ctx"],
+            "fits": tier_fits(info, hw),
         }
     return out
 

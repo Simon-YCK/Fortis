@@ -827,7 +827,9 @@ async function refreshModelDialog() {
   hardwareInfo = st.hardware || null;
   const suggestedTiers = st.suggested_tiers || {};
   const suggestedChat = suggestedTiers.chat || st.suggested_tier;
-  $('hw-line').textContent = `Detected: ${hw.vram_gb > 0 ? hw.vram_gb + ' GB VRAM' : 'no NVIDIA GPU'} · ${hw.ram_gb} GB RAM → suggested: ${suggestedChat}`;
+  const gpuText = hw.vram_gb > 0 ? hw.vram_gb + ' GB VRAM'
+    : (hw.metal ? `Apple GPU (Metal, ~${hw.gpu_mem_gb} GB of unified memory)` : 'no GPU acceleration');
+  $('hw-line').textContent = `Detected: ${gpuText} · ${hw.ram_gb} GB RAM → suggested: ${suggestedChat}`;
   renderHardwareStatusLine(st.hardware);
   const list = $('tier-list');
   list.innerHTML = '';
@@ -856,7 +858,10 @@ async function refreshModelDialog() {
     for (const [id, t] of groupTiers) {
       const div = document.createElement('div');
       const isRec = suggestedTiers[group.key] === id;
-      const isDisabled = t.min_vram_gb > 0 && hw.vram_gb < t.min_vram_gb;
+      // The server decides fit (RAM, unified memory or VRAM); older servers
+      // without `fits` fall back to the NVIDIA-VRAM-only rule.
+      const isDisabled = (typeof t.fits === 'boolean') ? !t.fits
+        : (t.min_vram_gb > 0 && hw.vram_gb < t.min_vram_gb);
       div.className = 'tier-opt' + (isDisabled ? ' disabled' : '');
       div.innerHTML = `
         <div><div class="t-name">${esc(t.label)}
@@ -883,7 +888,9 @@ function renderHardwareStatusLine(hwd) {
   const parts = [];
   const offload = hwd && hwd.offload;
   if (offload === 'full') {
-    parts.push('GPU: all layers offloaded (CUDA)');
+    parts.push(hwd.backend_wheel === 'metal'
+      ? 'GPU: all layers offloaded (Metal)'
+      : 'GPU: all layers offloaded (CUDA)');
   } else if (offload === 'partial') {
     const n = Number(hwd.offload_layers !== undefined ? hwd.offload_layers : hwd.layers_offloaded);
     parts.push('GPU: partial offload' + (Number.isFinite(n) && n > 0 ? ' (' + n + ' of layers)' : ''));

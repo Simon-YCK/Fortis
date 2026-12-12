@@ -77,3 +77,12 @@ def simulated_loaded_model(monkeypatch):
 
     monkeypatch.setattr(engine, "_resolve", _resolve_with_model_present)
     yield
+
+
+@pytest.fixture(autouse=True)
+def no_metal_by_default(monkeypatch):
+    """Deterministic default: no Metal GPU, so GPU-offload and tier-fit tests
+    give the same result on an Apple Silicon Mac as on Linux CI. Tests of the
+    Metal path (test_macos_hardware.py) opt in explicitly."""
+    monkeypatch.setattr("engine.hardware.can_use_metal", lambda: False)
+    yield

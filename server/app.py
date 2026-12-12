@@ -61,7 +61,7 @@ async def model_status():
         "hardware": hardware_info,
         "suggested_tier": suggest_tier(hw),
         "suggested_tiers": suggest_tiers(hw),
-        "tiers": model_manager.tier_status(),
+        "tiers": model_manager.tier_status(hw),
         "active_model": model_manager.current_selection(),
         "loaded": engine.llama_engine._STATE["model"] is not None,
         "load_error": engine.llama_engine._STATE["error"],

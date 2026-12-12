@@ -76,15 +76,18 @@ def model_status() -> Optional[str]:
 
 def _backend_wheel() -> str:
     """Which llama-cpp wheel flavor is usable: "cuda" when the verified CUDA
-    marker exists and llama_cpp imports, "cpu" when llama_cpp imports without
-    the marker, "none" when there is no llama_cpp at all."""
+    marker exists and llama_cpp imports, "metal" on Apple Silicon when the
+    build supports GPU offload, "cpu" when llama_cpp imports otherwise,
+    "none" when there is no llama_cpp at all."""
     try:
         import llama_cpp  # noqa: F401
     except Exception:
         return "none"
     try:
-        from engine.hardware import cuda_marker_exists
-        return "cuda" if cuda_marker_exists() else "cpu"
+        from engine.hardware import can_use_metal, cuda_marker_exists
+        if cuda_marker_exists():
+            return "cuda"
+        return "metal" if can_use_metal() else "cpu"
     except Exception:
         return "cpu"
 
@@ -112,6 +115,8 @@ def hardware_status(hw: Optional["Hardware"] = None) -> Dict[str, object]:
         "vram_gb": round(getattr(hw, "vram_gb", 0.0), 1),
         "ram_gb": round(getattr(hw, "ram_gb", 0.0), 1),
         "has_nvidia": bool(getattr(hw, "has_nvidia", False)),
+        "metal": bool(getattr(hw, "metal", False)),
+        "gpu_mem_gb": round(float(getattr(hw, "gpu_mem_gb", 0.0) or 0.0), 1),
         "offload": offload,
         "offload_layers": level,
         "backend_wheel": _backend_wheel(),
@@ -128,20 +133,24 @@ def _auto_gpu_layers(path: Optional[str] = None) -> int:
     max(1, int(999 * free_vram / (model_gb + kv_gb))) clamped to 95% is used
     (llama.cpp scales its numeric layer parameter against the true layer
     count, so a fraction of 999 offloads roughly that fraction of layers).
-    Without CUDA this is always 0.
+    On Apple Silicon with a Metal-capable build the same rule is applied to
+    the Metal share of unified memory (T-08). With neither, this is 0.
     """
     try:
         if settings.n_gpu_layers >= 0:
             return settings.n_gpu_layers
-        from engine.hardware import can_use_cuda, free_vram_gb
-        if not can_use_cuda():
+        from engine.hardware import can_use_cuda, can_use_metal, free_vram_gb, metal_free_gb
+        if can_use_cuda():
+            free_gb = free_vram_gb()
+        elif can_use_metal():
+            free_gb = metal_free_gb()
+        else:
             return 0
         if path is None:
             path = current_model_path()
         model_gb = _model_size_gb(path)
         kv_gb = (settings.n_ctx / 8192.0) * model_gb * 0.35
         need_gb = model_gb + kv_gb
-        free_gb = free_vram_gb()
         if free_gb >= need_gb + 0.5:
             return 999
         fraction = max(0.0, min(0.95, free_gb / need_gb if need_gb > 0 else 0.0))
@@ -208,6 +217,10 @@ def _load_sync() -> None:
             if first == -1:
                 first = _auto_gpu_layers(path)
         attempts = [first] + _oom_ladder(first)
+        # Metal load failures surface as generic errors ("Failed to load
+        # model from file"), not CUDA OOM text, so on Apple Silicon any GPU
+        # load failure steps down the ladder to CPU instead of aborting.
+        metal_offload = _metal_offload_active()
 
         llm = None
         last_error: Optional[Exception] = None
@@ -235,7 +248,7 @@ def _load_sync() -> None:
             except Exception as e:
                 last_error = e
                 llm = None
-                if n_gpu <= 0 or not _is_cuda_oom_error(e):
+                if n_gpu <= 0 or not (metal_offload or _is_cuda_oom_error(e)):
                     raise
         if llm is None:
             if last_error is not None:
@@ -374,6 +387,15 @@ async def chat_stream(
             break
 
 
+def _metal_offload_active() -> bool:
+    """True when GPU layers would go to Metal (Apple Silicon, no CUDA)."""
+    try:
+        from engine.hardware import can_use_cuda, can_use_metal
+        return can_use_metal() and not can_use_cuda()
+    except Exception:
+        return False
+
+
 def _is_cuda_oom_error(e: Exception) -> bool:
     text = str(e).lower()
     return any(
@@ -386,6 +408,36 @@ def _is_cuda_oom_error(e: Exception) -> bool:
             "ggml_backend_cuda_buffer",
         )
     )
+
+
+def close_model(timeout: float = 5.0) -> bool:
+    """Free the loaded model now, while the interpreter is fully alive.
+
+    Leaving it to Llama.__del__ at interpreter exit fails (module globals are
+    already torn down: "TypeError: 'NoneType' object is not callable" in
+    free_model), so the GPU buffers are never released and llama.cpp's Metal
+    backend aborts at exit with GGML_ASSERT([rsets->data count] == 0) (T-08).
+    Returns True if a model was closed. Never raises; gives up on the lock
+    after *timeout* seconds so app shutdown cannot hang.
+    """
+    if not _LOCK.acquire(timeout=timeout):
+        logger.warning("close_model: engine busy, skipping explicit model release")
+        return False
+    try:
+        llm = _STATE.get("model")
+        _STATE["model"] = None
+        _STATE["path"] = None
+        if llm is None:
+            return False
+        close = getattr(llm, "close", None)
+        if callable(close):
+            close()
+        return True
+    except Exception:
+        logger.exception("close_model: failed to release the model")
+        return False
+    finally:
+        _LOCK.release()
 
 
 def unload() -> None:

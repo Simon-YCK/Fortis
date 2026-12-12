@@ -18,11 +18,78 @@ from dataclasses import dataclass
 from typing import Dict
 
 
+# Apple Silicon GPUs share system ("unified") memory. Metal lets one process
+# use roughly two thirds of it by default (recommendedMaxWorkingSetSize), so
+# that share is what counts as GPU memory for tier sizing and offload.
+METAL_GPU_MEM_FRACTION = 0.66
+
+# CPU-only inference must fit model + KV cache + the OS, Fortis itself and the
+# embedding model in RAM. KV estimate matches llama_engine._auto_gpu_layers.
+CPU_KV_FACTOR = 0.35
+CPU_RESERVE_GB = 4.0
+
+
 @dataclass
 class Hardware:
     ram_gb: float
     vram_gb: float          # 0.0 if no dedicated NVIDIA GPU detected
     has_nvidia: bool
+    metal: bool = False     # Apple Silicon with a Metal-capable llama.cpp build
+
+    @property
+    def gpu_mem_gb(self) -> float:
+        """Memory usable for GPU offload: dedicated NVIDIA VRAM, else the
+        Metal share of unified memory on Apple Silicon, else 0."""
+        if self.vram_gb > 0:
+            return self.vram_gb
+        if self.metal:
+            return unified_gpu_mem_gb(self.ram_gb)
+        return 0.0
+
+
+def is_apple_silicon() -> bool:
+    return platform.system() == "Darwin" and platform.machine() == "arm64"
+
+
+def llama_supports_gpu_offload() -> bool:
+    """True when the installed llama.cpp build can offload to a GPU (Metal
+    on macOS, CUDA elsewhere). False if llama_cpp is missing."""
+    try:
+        import llama_cpp  # type: ignore
+        fn = getattr(llama_cpp, "llama_supports_gpu_offload", None)
+        return bool(fn()) if fn else False
+    except Exception:
+        return False
+
+
+def can_use_metal() -> bool:
+    """True on Apple Silicon when the llama.cpp build supports GPU offload."""
+    return is_apple_silicon() and llama_supports_gpu_offload()
+
+
+def unified_gpu_mem_gb(ram_gb: float) -> float:
+    return ram_gb * METAL_GPU_MEM_FRACTION
+
+
+def metal_free_gb() -> float:
+    """GPU memory budget on Apple Silicon, used to size layer offload."""
+    return unified_gpu_mem_gb(_ram_gb())
+
+
+def tier_fits(info: Dict, hw: "Hardware") -> bool:
+    """Whether a model tier can run on this machine.
+
+    It fits if the GPU memory covers the tier's min_vram_gb (offloaded), or
+    if it can run on the CPU: model + KV cache + CPU_RESERVE_GB within RAM.
+    Tiers with min_vram_gb == 0 always fit.
+    """
+    need_gpu = float(info.get("min_vram_gb", 0.0) or 0.0)
+    if need_gpu <= 0:
+        return True
+    if hw.gpu_mem_gb >= need_gpu:
+        return True
+    size = float(info.get("size_gb", 0.0) or 0.0)
+    return hw.ram_gb >= size * (1 + CPU_KV_FACTOR) + CPU_RESERVE_GB
 
 
 def cuda_marker_exists() -> bool:
@@ -100,12 +167,23 @@ def _ram_gb() -> float:
             stat.dwLength = ctypes.sizeof(MEMORYSTATUSEX)
             ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(stat))
             return stat.ullTotalPhys / (1024 ** 3)
+        elif platform.system() == "Darwin":
+            # macOS has no /proc/meminfo; previously this fell through to the
+            # 8 GB default on every Mac (T-08).
+            out = subprocess.run(
+                ["sysctl", "-n", "hw.memsize"], capture_output=True, text=True, timeout=5,
+            )
+            return int(out.stdout.strip()) / (1024 ** 3)
         else:
             with open("/proc/meminfo") as f:
                 for line in f:
                     if line.startswith("MemTotal:"):
                         return int(line.split()[1]) / (1024 ** 2)
     except Exception:
+        pass
+    try:
+        return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / (1024 ** 3)
+    except (AttributeError, ValueError, OSError):
         pass
     return 8.0  # conservative default
 
@@ -142,11 +220,16 @@ def _has_nvidia() -> bool:
 
 
 def detect() -> Hardware:
-    return Hardware(ram_gb=_ram_gb(), vram_gb=_vram_gb(), has_nvidia=_has_nvidia())
+    return Hardware(
+        ram_gb=_ram_gb(), vram_gb=_vram_gb(), has_nvidia=_has_nvidia(), metal=can_use_metal(),
+    )
 
 
 def suggest_tiers(hw: Hardware) -> Dict[str, str]:
     """Picks model tier ids for each role based on hardware.
+
+    GPU thresholds use hw.gpu_mem_gb: dedicated NVIDIA VRAM, or the Metal
+    share of unified memory on Apple Silicon (T-08).
     
     Matrix:
     - vram_gb >= 5.5  -> {"chat": "8b-llama", "grc": "8b-llama", "code": "7b-coder", "osint": "7b-r1", "cti": "8b-llama"}
@@ -160,7 +243,8 @@ def suggest_tiers(hw: Hardware) -> Dict[str, str]:
     def _fallback(tier_id: str) -> str:
         return tier_id if tier_id in TIERS else "4b"
     
-    if hw.vram_gb >= 5.5:
+    gpu = hw.gpu_mem_gb
+    if gpu >= 5.5:
         return {
             "chat": _fallback("8b-llama"),
             "grc": _fallback("8b-llama"),
@@ -168,7 +252,7 @@ def suggest_tiers(hw: Hardware) -> Dict[str, str]:
             "osint": _fallback("7b-r1"),
             "cti": _fallback("8b-llama"),
         }
-    if hw.vram_gb >= 3.5:
+    if gpu >= 3.5:
         return {
             "chat": _fallback("4b"),
             "grc": _fallback("4b"),
@@ -176,7 +260,7 @@ def suggest_tiers(hw: Hardware) -> Dict[str, str]:
             "osint": _fallback("4b"),
             "cti": _fallback("4b"),
         }
-    if hw.vram_gb >= 1.8 or hw.ram_gb >= 16:
+    if gpu >= 1.8 or hw.ram_gb >= 16:
         return {
             "chat": _fallback("2b"),
             "grc": _fallback("3b-llama"),

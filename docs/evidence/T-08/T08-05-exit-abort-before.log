@@ -1,0 +1,81 @@
+
+  Fortis - Cybersecurity Advisor : setup
+  ----------------------------------------
+  [ok] Python 3.13.9
+  [ok] Virtual environment ready
+  [ok] Dependencies present
+  [ok] AI engine present
+  [..] Running offline sanity tests...
+<sys>:0: DeprecationWarning: builtin type swigvarlink has no __module__ attribute
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    @app.on_event("startup")
+
+.venv/lib/python3.13/site-packages/fastapi/applications.py:5039
+  /Users/simonyang/Desktop/fortis/.venv/lib/python3.13/site-packages/fastapi/applications.py:5039: DeprecationWarning: 
+          on_event is deprecated, use lifespan event handlers instead.
+  
+          Read more about it in the
+          [FastAPI docs for Lifespan Events](https://fastapi.tiangolo.com/advanced/events/).
+          
+    return self.router.on_event(event_type)  # ty: ignore[deprecated]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+267 passed, 7 warnings in 9.75s
+  [ok] Self-tests passed
+
+  Setup complete. Starting Fortis...
+  (First chat message downloads the AI model - about 3.4 GB, one time.)
+
+  [..] Starting local server (first launch may take a few minutes)...
+INFO:core.main:Initializing client/engagement database
+INFO:core.main:Seeding framework reference corpus: ['NIST_CSF', 'OWASP_TOP10', 'CIS_CONTROLS', 'MITRE_ATTACK', 'CIS_BENCHMARKS', 'ISO_27001', 'PCI_DSS', 'SOC_2', 'GDPR', 'HIPAA', 'NIST_800-53', 'CWE_TOP25']
+ggml_metal_device_init: tensor API disabled for pre-M5 and pre-A19 devices
+ggml_metal_library_init: using embedded metal library
+ggml_metal_rsets_init: creating a residency set collection (keep_alive = 180 s)
+ggml_metal_device_init: GPU name:   MTL0 (Apple M3 Pro)
+ggml_metal_device_init: GPU family: MTLGPUFamilyApple9  (1009)
+ggml_metal_device_init: GPU family: MTLGPUFamilyMetal4  (5002)
+ggml_metal_device_init: simdgroup reduction   = true
+ggml_metal_device_init: simdgroup matrix mul. = true
+ggml_metal_device_init: has unified memory    = true
+ggml_metal_device_init: has bfloat            = true
+ggml_metal_device_init: has tensor            = false
+ggml_metal_device_init: use residency sets    = true
+ggml_metal_device_init: use shared buffers    = true
+ggml_metal_device_init: recommendedMaxWorkingSetSize  = 14302.25 MB
+INFO:sentence_transformers.base.model:Loading SentenceTransformer model from BAAI/bge-small-en-v1.5.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 8883.97it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+WARNING:huggingface_hub.utils._http:Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+INFO:engine.llama_engine:Loading GGUF: Qwen3.5-4B-Q4_K_M.gguf (n_gpu_layers=999, n_ctx=8192, n_threads=12, n_batch=512)
+INFO:engine.llama_engine:Model ready in 0.6s (n_gpu_layers=999)
+Exception ignored in: <function Llama.__del__ at 0x137c944a0>
+Traceback (most recent call last):
+  File "/Users/simonyang/Desktop/fortis/.venv/lib/python3.13/site-packages/llama_cpp/llama.py", line 2301, in __del__
+  File "/Users/simonyang/Desktop/fortis/.venv/lib/python3.13/site-packages/llama_cpp/llama.py", line 2298, in close
+  File "/opt/anaconda3/lib/python3.13/contextlib.py", line 627, in close
+  File "/opt/anaconda3/lib/python3.13/contextlib.py", line 619, in __exit__
+  File "/opt/anaconda3/lib/python3.13/contextlib.py", line 604, in __exit__
+  File "/opt/anaconda3/lib/python3.13/contextlib.py", line 364, in __exit__
+  File "/Users/simonyang/Desktop/fortis/.venv/lib/python3.13/site-packages/llama_cpp/_internals.py", line 86, in close
+  File "/opt/anaconda3/lib/python3.13/contextlib.py", line 627, in close
+  File "/opt/anaconda3/lib/python3.13/contextlib.py", line 619, in __exit__
+  File "/opt/anaconda3/lib/python3.13/contextlib.py", line 604, in __exit__
+  File "/opt/anaconda3/lib/python3.13/contextlib.py", line 482, in _exit_wrapper
+  File "/Users/simonyang/Desktop/fortis/.venv/lib/python3.13/site-packages/llama_cpp/_internals.py", line 75, in free_model
+TypeError: 'NoneType' object is not callable
+/Users/runner/work/llama-cpp-python/llama-cpp-python/vendor/llama.cpp/ggml/src/ggml-metal/ggml-metal-device.m:1041: GGML_ASSERT([rsets->data count] == 0) failed
+WARNING: Using native backtrace. Set GGML_BACKTRACE_LLDB for more info.
+WARNING: GGML_BACKTRACE_LLDB may cause native MacOS Terminal.app to crash.
+See: https://github.com/ggml-org/llama.cpp/pull/17869
+0   libggml-base.1.dylib                0x0000000137a21460 libggml-base.1.dylib + 5216
+1   libggml-base.1.dylib                0x0000000137a2164c ggml_abort + 156
+2   libggml-metal.1.dylib               0x000000014305f4c0 ggml_metal_device_id_token + 0
+3   libggml-metal.1.dylib               0x00000001430600e0 ggml_metal_device_free + 40
+4   libggml-metal.1.dylib               0x0000000143063144 ggml_metal_device_get + 388
+5   libsystem_c.dylib                   0x00000001a05c1bb0 __cxa_finalize_ranges + 436
+6   libsystem_c.dylib                   0x00000001a05c199c exit + 44
+7   libdyld.dylib                       0x00000001a02ead34 _ZNK5dyld416LibSystemHelpers6getenvEPKc + 0
+8   dyld                                0x00000001a033c45c dyld-internal + 320
+9   dyld                                0x00000001a033beb0 start + 6736

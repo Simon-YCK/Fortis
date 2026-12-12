@@ -316,7 +316,8 @@ def test_load_sync_auto_threads_uses_hardware_estimate(engine_state, fake_llama,
 def test_hardware_status_unknown_before_first_load(engine_state):
     status = engine_state.hardware_status(Hardware(ram_gb=16.0, vram_gb=6.0, has_nvidia=True))
     assert set(status) == {
-        "vram_gb", "ram_gb", "has_nvidia", "offload", "offload_layers", "backend_wheel",
+        "vram_gb", "ram_gb", "has_nvidia", "metal", "gpu_mem_gb",
+        "offload", "offload_layers", "backend_wheel",
     }
     assert status["offload"] == "unknown"
     assert status["vram_gb"] == 6.0
@@ -382,4 +383,4 @@ def test_model_status_endpoint_exposes_hardware_fields():
                 "loaded", "load_error", "warning"):
         assert key in data
     assert hw["offload"] in ("full", "partial", "cpu", "unknown")
-    assert hw["backend_wheel"] in ("cuda", "cpu", "none")
+    assert hw["backend_wheel"] in ("cuda", "metal", "cpu", "none")

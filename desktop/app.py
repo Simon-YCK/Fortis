@@ -39,6 +39,17 @@ def _shutdown_server():
         _server.should_exit = True
     if _server_thread is not None:
         _server_thread.join(timeout=3.0)
+    _release_model()
+
+
+def _release_model():
+    """Free the LLM before interpreter teardown. With Metal offload, a model
+    left for garbage collection at exit made llama.cpp abort (T-08)."""
+    try:
+        from engine import llama_engine
+        llama_engine.close_model()
+    except Exception:
+        pass
 
 
 atexit.register(_shutdown_server)
