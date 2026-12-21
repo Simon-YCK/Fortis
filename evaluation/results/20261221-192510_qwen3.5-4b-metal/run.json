@@ -1,0 +1,24 @@
+{
+  "label": "qwen3.5-4b-metal",
+  "model": "Qwen3.5-4B-Q4_K_M.gguf",
+  "hardware": {
+    "vram_gb": 0.0,
+    "ram_gb": 18.0,
+    "has_nvidia": false,
+    "metal": true,
+    "gpu_mem_gb": 11.9,
+    "offload": "unknown",
+    "offload_layers": null,
+    "backend_wheel": "cuda",
+    "can_cuda": false
+  },
+  "url": "http://127.0.0.1:8757",
+  "role": null,
+  "questions_file": "evaluation/questions.jsonl",
+  "n_questions": 48,
+  "started": "2026-12-21T19:25:10",
+  "engagement_id": "fortis-eval-eval-qwen3-5-4b-metal-20261221-192510",
+  "duration_s": 1493.8,
+  "rescored_at": "2026-12-21T12:21:36",
+  "rescored_with": "evaluation/questions.jsonl"
+}

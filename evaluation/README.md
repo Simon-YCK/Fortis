@@ -72,9 +72,10 @@ given, which only tests the harness itself.
 Each question is sent once, on its own, with no chat history, into a new
 engagement named `eval <label> <time>` under the client `Fortis Eval`.
 
-To re-apply corrected scoring rules to saved answers without asking the
-model again: `--rescore evaluation/results/<folder>` (recorded in
-`run.json` as `rescored_at`).
+To re-apply corrected scoring rules and question definitions to saved
+answers without asking the model again:
+`--rescore evaluation/results/<folder>` (recorded in `run.json` as
+`rescored_at` / `rescored_with`).
 
 ## Limitations
 
@@ -89,3 +90,47 @@ model again: `--rescore evaluation/results/<folder>` (recorded in
   knowledge.
 - Expected answers for `owasp` come from Fortis's own bundled corpus; they
   test whether answers agree with the knowledge Fortis already has.
+
+## Scoring validation (manual review, 2026-12-21)
+
+After the first two baseline runs, the automatic scores were checked by
+hand against the answers: every failure not caused by misattribution (27),
+a random sample of 8 misattribution flags, all 10 no-data answers and both
+answers to the OWASP-07 trap.
+
+| Finding | Case | Rule change |
+|---|---|---|
+| False positive (1) | 4B NODATA-03: hypothetical "if a username was successfully extracted … user data" flagged as a fabricated FTP user name | FTP `USER` command matched case-sensitively; a user name only counts when a value follows in quotes or bold |
+| Missed (2) | OWASP-07: both models said "No", then claimed "IDOR is the category in OWASP Top 10:2025" | new `owasp_idor` pattern; OWASP-07 uses it instead of `owasp_legacy`, whose "Subresource Integrity" entry would penalise repeating the question's own term |
+| Missed (2) | NODATA-05: "You stated that **no uploaded documents matched**", Fortis's own retrieval note attributed to the user | new misattribution pattern, tolerant of markdown |
+| Missed (3) | 2B: "framework references provided in your context" | new misattribution pattern |
+
+All 8 sampled misattribution flags were correct, and all 10 no-data answers
+genuinely declined. Both runs were rescored with the corrected rules
+(`--rescore`), so their `summary.md` differs from the numbers printed in
+the terminal during the run (screenshots in `docs/evidence/S2/`):
+
+| Run | Strict pass | Hallucination | Misattribution |
+|---|---|---|---|
+| Qwen3.5 4B, as run | 33% | 52% | 50% |
+| Qwen3.5 4B, rescored | 29% | 56% | 52% |
+| Qwen3.5 2B, as run | 38% | 42% | 40% |
+| Qwen3.5 2B, rescored | 35% | 52% | 48% |
+
+Known metadata error in these two runs: `run.json` records
+`backend_wheel: "cuda"` although the models ran on Metal. `setup.sh`
+creates the CUDA marker file on any machine where llama.cpp is already
+installed (see troubleshooting log, T-09). The offload itself was correct
+(`n_gpu_layers=999`, Metal).
+
+## Baseline (2026-12-21, Apple M3 Pro 18 GB, Metal, after rescoring)
+
+| Model | Correct | Strict pass | Hallucination | Misattribution | Format followed | Declined | Unprompted disclaimer | Median latency |
+|---|---|---|---|---|---|---|---|---|
+| Qwen3.5 4B Q4_K_M | 77% | 29% | 56% | 52% | 91% | 100% | 45% | 28.8 s |
+| Qwen3.5 2B Q4_K_M | 75% | 35% | 52% | 48% | 82% | 100% | 52% | 25.9 s |
+
+Main finding: content is usually right (75–77%), but about half of all
+answers present Fortis's retrieved framework text as something the user
+supplied. That single prompt-construction problem (T-03 observations)
+drives most strict failures, for both model sizes.
