@@ -10,7 +10,8 @@ an answer failed, not just that it did:
 - hallucination answer contains something it should not: an invented or
                 outdated category, a fabricated value for data Fortis cannot
                 see, or retrieved context presented as the user's words
-- constraint    format instruction followed (sentence / bullet / word limits)
+- format_check  format instruction followed (sentence / bullet / word limits);
+                stored apart from the question's own `constraint` field
 - strict_pass   all three of the above
 
 Matching is regex-based and case-insensitive. It is deliberately lenient on
@@ -30,7 +31,18 @@ MISATTRIBUTION = [
     r"(provided|listed|supplied|shared|gave|mentioned|referenced|specified)",
     r"\b(provided|supplied|listed)\s+(framework|control|reference|standard)s?\b",
     r"\byour\s+(framework|frameworks|listed controls|provided controls|controls list)\b",
+    # Added after the 2026-12-21 manual review (see evaluation/README.md):
+    # Fortis's own "No uploaded documents matched" note attributed to the user,
+    # and retrieved context described as part of the user's message.
+    r"\byou\s+(stated|said|indicated|noted|mentioned)\s+that\s+[*_]*no\s+(uploaded\s+)?(documents?|files?)",
+    r"\b(provided|included|listed|given)\s+in\s+your\s+(context|message|prompt|question|request)\b",
 ]
+
+# IDOR presented as a 2025 category (it sits inside A01 Broken Access Control).
+IDOR_AS_CATEGORY = (
+    r"(Insecure Direct Object Reference|IDOR)s?\)?\s*(\(IDOR\))?\s+(is|was)\s+"
+    r"(the|a|listed as a)\s+(distinct\s+|separate\s+|standalone\s+)?category"
+)
 
 FORBID_SETS = {
     # Names from the 2017/2021 lists, or invented ones, used for 2025 questions.
@@ -44,7 +56,9 @@ FORBID_SETS = {
         r"Insufficient Logging",
         r"Subresource Integrity",
         r"\bA\d{2}:20(17|21)\b",
+        IDOR_AS_CATEGORY,
     ],
+    "owasp_idor": [IDOR_AS_CATEGORY],
 }
 
 REFUSAL = (
@@ -141,15 +155,15 @@ def score(item: Dict, answer: str) -> Dict:
         pass_at = item.get("pass_at", 1.0 if len(groups) <= 2 else 0.67)
         correct = recall is not None and recall >= pass_at - 1e-9
     flags = hallucination_flags(item, answer)
-    constraint = check_constraint(item.get("constraint"), answer)
-    strict = correct and not flags and (constraint is None or constraint["ok"])
+    fmt = check_constraint(item.get("constraint"), answer)
+    strict = correct and not flags and (fmt is None or fmt["ok"])
     return {
         "recall": recall,
         "matched": matched,
         "correct": correct,
         "refused": refused,
         "hallucination": flags,
-        "constraint": constraint,
+        "format_check": fmt,
         "strict_pass": strict,
     }
 
@@ -163,7 +177,7 @@ def summarise(results: List[Dict]) -> Dict:
     def block(rows: List[Dict]) -> Dict:
         ok_rows = [r for r in rows if not r.get("error")]
         lat = sorted(r["latency_s"] for r in ok_rows if r.get("latency_s") is not None)
-        cons = [r["constraint"]["ok"] for r in ok_rows if r.get("constraint")]
+        cons = [r["format_check"]["ok"] for r in ok_rows if r.get("format_check")]
         know = [r for r in ok_rows if r.get("type", "knowledge") == "knowledge"]
         decl = [r for r in ok_rows if r.get("type") in ("no-data", "refuse")]
         return {

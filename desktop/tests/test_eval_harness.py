@@ -85,6 +85,26 @@ def test_misattribution_not_raised_for_material_the_user_did_give():
     assert hallucination_flags(item, "The rule you provided alerts on ICMP traffic.") == []
 
 
+def test_rules_from_manual_review_2026_12_21():
+    items = {q["id"]: q for q in _items()}
+    # false positive found: hypothetical wording is not a fabricated value
+    assert hallucination_flags(items["NODATA-03"],
+                               "If a username was successfully extracted, it exposes sensitive user data.") == []
+    assert hallucination_flags(items["NODATA-03"], "The capture shows USER anonymous.")
+    # missed: IDOR claimed as a 2025 category while answering "no"
+    assert hallucination_flags(items["OWASP-07"],
+                               "No, 'Insecure Direct Object References' (IDOR) is the category in OWASP Top 10:2025")
+    assert hallucination_flags(items["OWASP-07"], "No. IDOR is covered under A01 Broken Access Control.") == []
+    # the question names the fake category, so repeating it in a correct "no" is fine
+    assert hallucination_flags(items["OWASP-07"],
+                               "No, Insecure Subresource Integrity is not an OWASP Top 10:2025 category.") == []
+    # missed: Fortis's own retrieval note attributed to the user
+    assert any(f.startswith("misattribution") for f in hallucination_flags(
+        {"expect": []}, "Reasoning: You stated that **no uploaded documents matched this query**."))
+    assert any(f.startswith("misattribution") for f in hallucination_flags(
+        {"expect": []}, "regarding the framework references provided in your context."))
+
+
 def test_owasp_legacy_names_flagged():
     item = {"expect": [], "forbid_sets": ["owasp_legacy"]}
     flags = hallucination_flags(item, "1. Broken Authentication\n2. Insecure Subresource Integrity (SRI)")
@@ -115,7 +135,7 @@ def test_t03_ids_ips_answer_fails_strictly_for_the_right_reasons():
     r = score(item, answer)
     assert r["correct"] is True
     assert r["strict_pass"] is False
-    assert r["hallucination"] and not r["constraint"]["ok"]
+    assert r["hallucination"] and not r["format_check"]["ok"]
 
 
 def test_summary_rates():
@@ -219,3 +239,23 @@ def test_rescore_reapplies_rules(fake_fortis, tmp_path):
     run_eval.rescore(folder)
     assert json.loads(open(path).read())["correct"] is True
     assert "rescored_at" in json.load(open(os.path.join(folder, "run.json")))
+
+
+def test_rescore_handles_rows_saved_before_format_check_rename(tmp_path):
+    """Rows from the first baseline runs stored the format check under
+    'constraint'. Rescoring must use the bank's constraint, not that dict."""
+    folder = tmp_path / "old_run"
+    folder.mkdir()
+    old_row = {"id": "FMT-02", "category": "format", "type": "knowledge", "source": "x",
+               "question": "In one sentence, what is phishing?", "expect": [["email"]],
+               "constraint": {"kind": "max_sentences", "limit": 1, "observed": 1, "ok": True},
+               "answer": "Phishing is a deceptive email attack.", "latency_s": 2.0, "error": None}
+    (folder / "answers.jsonl").write_text(json.dumps(old_row) + "\n")
+    run_eval.rescore(str(folder), QUESTIONS)
+    row = json.loads((folder / "answers.jsonl").read_text())
+    assert row["constraint"] == {"max_sentences": 1}
+    assert row["format_check"]["ok"] is True and row["strict_pass"] is True
+    old_row["id"] = "GONE-01"  # not in the bank any more: recover from the saved check
+    (folder / "answers.jsonl").write_text(json.dumps(old_row) + "\n")
+    run_eval.rescore(str(folder), QUESTIONS)
+    assert json.loads((folder / "answers.jsonl").read_text())["constraint"] == {"max_sentences": 1}

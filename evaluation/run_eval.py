@@ -18,8 +18,9 @@ pick the model in the Model dialog, then:
     .venv/bin/python -m evaluation.run_eval --label quick --category owasp --limit 3
     .venv/bin/python -m evaluation.run_eval --rescore evaluation/results/<folder>
 
---rescore re-applies the current scoring rules to saved answers without
-asking the model again (use it after correcting a rule, and say so).
+--rescore re-applies the current scoring rules and question definitions to
+saved answers without asking the model again (use it after correcting a
+rule, and say so in the report).
 """
 import argparse
 import datetime as dt
@@ -132,7 +133,7 @@ def render_markdown(run: dict, summary: dict, rows: list) -> str:
                 why.append("not declined" if r.get("type") in ("no-data", "refuse")
                            else f"fact recall {r['recall']:.2f}")
             why += r["hallucination"]
-            c = r.get("constraint")
+            c = r.get("format_check")
             if c and not c["ok"]:
                 why.append(f"{c['kind']}: {c['observed']} (limit {c['limit']})")
         out.append(f"- **{r['id']}** ({r['category']}): " + "; ".join(why))
@@ -201,15 +202,40 @@ def run(args) -> str:
     return folder
 
 
-def rescore(folder: str) -> None:
-    rows = [json.loads(ln) for ln in open(os.path.join(folder, "answers.jsonl"), encoding="utf-8") if ln.strip()]
-    rows = [{**r, **score(r, r.get("answer", ""))} for r in rows]
+_SCORE_KEYS = ("recall", "matched", "correct", "refused", "hallucination", "format_check", "strict_pass")
+
+
+def _item_from_row(row: dict) -> dict:
+    """Question fields of a saved row (for ids no longer in the bank).
+    Runs made before 2026-12-21 stored the format check under "constraint",
+    overwriting the question's own constraint; recover it from the check."""
+    item = {k: v for k, v in row.items()
+            if k not in _SCORE_KEYS + ("answer", "latency_s", "error")}
+    c = item.get("constraint")
+    if isinstance(c, dict) and "kind" in c and "limit" in c:
+        item["constraint"] = {c["kind"]: c["limit"]}
+    return item
+
+
+def rescore(folder: str, questions: str = DEFAULT_QUESTIONS) -> None:
+    """Re-apply the current scoring rules *and* the current question
+    definitions (expect / forbid / constraint, matched by id) to saved
+    answers, without asking the model again."""
+    bank = {q["id"]: q for q in load_questions(questions)}
+    saved = [json.loads(ln) for ln in open(os.path.join(folder, "answers.jsonl"), encoding="utf-8") if ln.strip()]
+    rows = []
+    for r in saved:
+        item = bank.get(r["id"]) or _item_from_row(r)
+        answer = r.get("answer", "")
+        rows.append({**item, "answer": answer, "latency_s": r.get("latency_s"), "error": r.get("error"),
+                     **score(item, answer)})
     with open(os.path.join(folder, "answers.jsonl"), "w", encoding="utf-8") as f:
         for r in rows:
             f.write(json.dumps(r, ensure_ascii=False) + "\n")
     run_path = os.path.join(folder, "run.json")
     run_info = json.load(open(run_path)) if os.path.exists(run_path) else {"label": os.path.basename(folder)}
     run_info["rescored_at"] = dt.datetime.now().isoformat(timespec="seconds")
+    run_info["rescored_with"] = os.path.relpath(questions, os.path.dirname(HERE))
     with open(run_path, "w") as f:
         json.dump(run_info, f, indent=2)
     write_summary(folder, run_info, rows)
@@ -231,7 +257,7 @@ def main(argv=None):
     ap.add_argument("--rescore", metavar="FOLDER")
     args = ap.parse_args(argv)
     if args.rescore:
-        rescore(args.rescore)
+        rescore(args.rescore, args.questions)
     else:
         run(args)
 
