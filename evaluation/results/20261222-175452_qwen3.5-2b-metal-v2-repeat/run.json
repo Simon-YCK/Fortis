@@ -1,0 +1,28 @@
+{
+  "label": "qwen3.5-2b-metal-v2-repeat",
+  "model": "Qwen3.5-2B-Q4_K_M.gguf",
+  "hardware": {
+    "vram_gb": 0.0,
+    "ram_gb": 18.0,
+    "has_nvidia": false,
+    "metal": true,
+    "gpu_mem_gb": 11.9,
+    "offload": "unknown",
+    "offload_layers": null,
+    "backend_wheel": "metal",
+    "can_cuda": false
+  },
+  "prompt_version": "v2",
+  "url": "http://127.0.0.1:8757",
+  "role": null,
+  "questions_file": "evaluation/questions.jsonl",
+  "n_questions": 48,
+  "started": "2026-12-22T17:54:52",
+  "engagement_id": "fortis-eval-eval-qwen3-5-4b-metal-v2-20261222-175452",
+  "duration_s": 206.8,
+  "loaded_model_after_run": "Qwen3.5-2B-Q4_K_M.gguf",
+  "label_original": "qwen3.5-4b-metal-v2",
+  "note": "Started with --label qwen3.5-4b-metal-v2, but the selected and loaded model was 2B (see model / loaded_model_after_run). Relabelled as a repeat of the 2B v2 run; used as a run-to-run variation check (47/48 identical answers).",
+  "rescored_at": "2026-12-22T11:01:45",
+  "rescored_with": "evaluation/questions.jsonl"
+}

@@ -106,6 +106,7 @@ figures).
 | E-01 | 4B | v2 | pending rerun | | | | | | |
 | Baseline | 2B | v1 | 75% | 40% | 46% | 40% | 82% | 52% | 25.9 s |
 | E-01 | 2B | v2 | 69% | 69% | 2% | 0% | 100% | 22% | 3.2 s |
+| Repeat | 2B | v2 | 69% | 69% | 2% | 0% | 100% | 22% | 2.8 s |
 
 A first "4B v2" run was excluded: it was served by a Fortis process started
 before E-01 (no prompt version reported) and ran at the 2B model's speed
@@ -132,6 +133,10 @@ Findings so far:
   snort.conf"), others are wrong option letters (SNORT-06 `-L`). With one run
   per setting, 3 questions (6 points) is at the edge of run-to-run noise;
   the 4B v2 run will show whether it holds for the larger model.
+- **Run-to-run variation is small.** A second 2B v2 run (made while
+  intending 4B; the runner recorded the real model) produced 47 of 48
+  word-for-word identical answers and the same score on every question, so
+  the large changes above are not sampling noise.
 - Answers are much shorter (2B median 3,495 → 626 characters), which is
   most of the latency drop (25.9 s → 3.2 s).
 

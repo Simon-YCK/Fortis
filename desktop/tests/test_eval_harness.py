@@ -205,7 +205,7 @@ def test_runner_end_to_end_writes_results(fake_fortis, tmp_path, capsys):
     folder = run_eval.run(run_eval.main.__globals__["argparse"].Namespace(
         url=fake_fortis, questions=QUESTIONS, out=str(tmp_path), label="fake",
         ids=["CONC-05", "NODATA-01"], category=None, limit=None, role=None,
-        timeout=10, allow_stub=False, rescore=None,
+        timeout=10, allow_stub=False, rescore=None, expect_model="4B",
     ))
     names = sorted(os.listdir(folder))
     assert names == ["answers.jsonl", "run.json", "summary.json", "summary.md"]
@@ -225,7 +225,7 @@ def test_runner_refuses_stub_mode(fake_fortis, tmp_path, monkeypatch):
     monkeypatch.setattr(_FakeFortis, "model", None)
     ns = run_eval.main.__globals__["argparse"].Namespace(
         url=fake_fortis, questions=QUESTIONS, out=str(tmp_path), label="x", ids=["CONC-05"],
-        category=None, limit=None, role=None, timeout=10, allow_stub=False, rescore=None)
+        category=None, limit=None, role=None, timeout=10, allow_stub=False, rescore=None, expect_model=None)
     with pytest.raises(SystemExit) as exc:
         run_eval.run(ns)
     assert "no model loaded" in str(exc.value)
@@ -234,7 +234,7 @@ def test_runner_refuses_stub_mode(fake_fortis, tmp_path, monkeypatch):
 def test_rescore_reapplies_rules(fake_fortis, tmp_path):
     ns = run_eval.main.__globals__["argparse"].Namespace(
         url=fake_fortis, questions=QUESTIONS, out=str(tmp_path), label="r", ids=["CONC-05"],
-        category=None, limit=None, role=None, timeout=10, allow_stub=False, rescore=None)
+        category=None, limit=None, role=None, timeout=10, allow_stub=False, rescore=None, expect_model=None)
     folder = run_eval.run(ns)
     path = os.path.join(folder, "answers.jsonl")
     row = json.loads(open(path).read())
@@ -271,7 +271,7 @@ def test_runner_warns_when_loaded_model_differs_from_selection(fake_fortis, tmp_
     monkeypatch.setattr(_FakeFortis, "loaded", "Qwen3.5-2B-Q4_K_M.gguf")
     ns = run_eval.main.__globals__["argparse"].Namespace(
         url=fake_fortis, questions=QUESTIONS, out=str(tmp_path), label="w", ids=["CONC-05"],
-        category=None, limit=None, role=None, timeout=10, allow_stub=False, rescore=None)
+        category=None, limit=None, role=None, timeout=10, allow_stub=False, rescore=None, expect_model=None)
     folder = run_eval.run(ns)
     run_info = json.load(open(os.path.join(folder, "run.json")))
     assert "2B" in run_info["warning"]
@@ -285,7 +285,7 @@ def test_runner_warns_when_server_does_not_report_prompt_version(fake_fortis, tm
     monkeypatch.setattr(_FakeFortis, "do_GET", old_status)
     ns = run_eval.main.__globals__["argparse"].Namespace(
         url=fake_fortis, questions=QUESTIONS, out=str(tmp_path), label="o", ids=["CONC-05"],
-        category=None, limit=None, role=None, timeout=10, allow_stub=False, rescore=None)
+        category=None, limit=None, role=None, timeout=10, allow_stub=False, rescore=None, expect_model=None)
     run_eval.run(ns)
     assert "older than E-01" in capsys.readouterr().out
 
@@ -297,3 +297,16 @@ def test_passive_provided_wording_is_not_misattribution():
     for text in ["This is not covered in the provided framework library entries.",
                  "Based on the provided framework references, the difference is"]:
         assert hallucination_flags({"expect": []}, text) == [], text
+
+
+def test_expect_model_refuses_wrong_selection(fake_fortis, tmp_path):
+    """2026-12-22: a run labelled 4B ran on 2B because the model had not been
+    switched. --expect-model stops such a run before it starts."""
+    ns = run_eval.main.__globals__["argparse"].Namespace(
+        url=fake_fortis, questions=QUESTIONS, out=str(tmp_path), label="x", ids=["CONC-05"],
+        category=None, limit=None, role=None, timeout=10, allow_stub=False, rescore=None,
+        expect_model="2B")
+    with pytest.raises(SystemExit) as exc:
+        run_eval.run(ns)
+    assert "Selected model is Qwen3.5-4B-Q4_K_M.gguf" in str(exc.value)
+    assert os.listdir(tmp_path) == []

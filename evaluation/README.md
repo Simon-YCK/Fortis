@@ -61,8 +61,12 @@ that states a value is a hallucination.
 2. From the repo root:
 
 ```bash
-.venv/bin/python -m evaluation.run_eval --label qwen3.5-4b-metal
+.venv/bin/python -m evaluation.run_eval --label qwen3.5-4b-metal --expect-model 4B
 ```
+
+Before starting, the runner prints the server's model and prompt version;
+`--expect-model` makes it stop if the selected model's file name does not
+contain the given text.
 
 Useful options: `--category owasp snort`, `--ids CONC-01 OWASP-07`,
 `--limit 5`, `--role grc`, `--url http://127.0.0.1:8757`.
@@ -82,9 +86,11 @@ answers without asking the model again:
 - Regex scoring checks for key facts, not whether an explanation is good. A
   correct answer in unusual wording can be missed, and an answer can mention
   the right term in a wrong sentence. Check a sample by hand and report it.
-- Fortis samples at temperature 0.2, so answers vary between runs. For
-  before/after claims, compare several runs or treat small differences
-  (one or two questions) as noise.
+- Fortis samples at temperature 0.2, so answers can vary between runs. In
+  practice they barely do: two runs of 2B with prompt v2 on 2026-12-22 gave
+  47 of 48 word-for-word identical answers and identical scores for every
+  question. One run per setting is therefore a reasonable basis here, but
+  treat differences of one or two questions as possible noise.
 - The bank is small (48) and weighted towards the module's own material;
   it measures fitness for this course's topics, not general security
   knowledge.
@@ -166,4 +172,5 @@ before starting and records the model actually loaded after the run
 | 2026-12-21 baseline | 2B | v1 | 75% | 40% | 46% | 40% | 82% | 52% | 25.9 s |
 | 2026-12-22 ablation | 4B | v2-context | 75% | 73% | 4% | 0% | 100% | 42% | 19.9 s |
 | 2026-12-22 E-01 | 2B | v2 | 69% | 69% | 2% | 0% | 100% | 22% | 3.2 s |
+| 2026-12-22 repeat | 2B | v2 | 69% | 69% | 2% | 0% | 100% | 22% | 2.8 s |
 | E-01 | 4B | v2 | pending rerun | | | | | | |

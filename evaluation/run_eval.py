@@ -14,7 +14,7 @@ scores each answer with evaluation/scoring.py and writes a results folder:
 Start Fortis first (bash setup.sh, or `python -m server.app` for headless),
 pick the model in the Model dialog, then:
 
-    .venv/bin/python -m evaluation.run_eval --label qwen3.5-4b-metal
+    .venv/bin/python -m evaluation.run_eval --label qwen3.5-4b-metal --expect-model 4B
     .venv/bin/python -m evaluation.run_eval --label quick --category owasp --limit 3
     .venv/bin/python -m evaluation.run_eval --rescore evaluation/results/<folder>
 
@@ -156,6 +156,9 @@ def run(args) -> str:
         sys.exit("Fortis has no model loaded (stub mode), so answers would be placeholders. "
                  "Pick a model in the Model dialog first, or pass --allow-stub to test the harness itself.")
 
+    if args.expect_model and args.expect_model.lower() not in os.path.basename(model or "").lower():
+        sys.exit(f"Selected model is {os.path.basename(model) if model else 'none'}, but --expect-model "
+                 f"{args.expect_model!r} was given. Pick the right model in the Model dialog, then run again.")
     pv = status.get("prompt_version")
     print(f"Fortis at {args.url}: model {os.path.basename(model) if model else 'none'}, "
           f"prompt {pv or 'NOT REPORTED (server code older than E-01)'}", flush=True)
@@ -275,6 +278,8 @@ def main(argv=None):
     ap.add_argument("--role", help="chat persona preset (default: General)")
     ap.add_argument("--timeout", type=float, default=600.0)
     ap.add_argument("--allow-stub", action="store_true", help="run even if no model is loaded (harness testing)")
+    ap.add_argument("--expect-model", metavar="TEXT",
+                    help="refuse to start unless the selected model's file name contains TEXT, e.g. 4B")
     ap.add_argument("--rescore", metavar="FOLDER")
     args = ap.parse_args(argv)
     if args.rescore:
