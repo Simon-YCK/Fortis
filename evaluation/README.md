@@ -164,13 +164,37 @@ rate (~80 tokens/s on long answers) matches the 2B model, not the selected
 before starting and records the model actually loaded after the run
 (`loaded_model_after_run`), warning if it differs from the selection.
 
+## Third scoring correction (2026-12-22): two-thirds threshold
+
+Questions with three expected facts are meant to pass at two of three
+("two thirds"), but the threshold was stored as `0.67` and 2/3 = 0.667 is
+below it, so 2-of-3 never passed. Found on 4B v2 CONC-04 (two of the three
+intruder classes explained). The comparison now allows 0.005, so 2/3 meets
+`0.67`; thresholds of 0.5, 0.75, 0.8 and 1.0 are unaffected. All runs were
+rescored: correct rates rise by 2–8 points, by 2 questions in each baseline
+(SNORT-07/08, CONC-07). An older harness test had passed only because of the
+bug (its fact `ACK` matched inside "p**ack**et"); it now uses word
+boundaries, like the real question CONC-05.
+
+Known miss, not fixed by a rule: 4B v2 CONC-04 attributes the intruder
+classes to "Robert T. Anderson, *Security Engineering*" (the classes are
+from James P. Anderson's 1980 report; *Security Engineering* is by Ross
+Anderson). Fact recall is right, so it scores as correct; regex scoring
+cannot check citations. Similarly, 4B v2-context RULE-05 is a refusal
+("I cannot answer this question with the precision required… offset and
+depth") that scores as correct because it names both keywords; the
+`Unprompted disclaimer` column does count it.
+
 ## All runs (current rules)
 
 | Run | Model | Prompt | Correct | Strict pass | Hallucination | Misattribution | Format followed | Unprompted disclaimer | Median latency |
 |---|---|---|---|---|---|---|---|---|---|
-| 2026-12-21 baseline | 4B | v1 | 77% | 38% | 46% | 42% | 91% | 45% | 28.8 s |
-| 2026-12-21 baseline | 2B | v1 | 75% | 40% | 46% | 40% | 82% | 52% | 25.9 s |
-| 2026-12-22 ablation | 4B | v2-context | 75% | 73% | 4% | 0% | 100% | 42% | 19.9 s |
-| 2026-12-22 E-01 | 2B | v2 | 69% | 69% | 2% | 0% | 100% | 22% | 3.2 s |
-| 2026-12-22 repeat | 2B | v2 | 69% | 69% | 2% | 0% | 100% | 22% | 2.8 s |
-| E-01 | 4B | v2 | pending rerun | | | | | | |
+| 2026-12-21 baseline | 4B | v1 | 81% | 42% | 46% | 42% | 91% | 45% | 28.8 s |
+| 2026-12-22 ablation | 4B | v2-context | 83% | 81% | 4% | 0% | 100% | 42% | 19.9 s |
+| 2026-12-22 E-01 | 4B | v2 | 81% | 81% | 2% | 0% | 100% | 8% | 5.8 s |
+| 2026-12-21 baseline | 2B | v1 | 79% | 40% | 46% | 40% | 82% | 52% | 25.9 s |
+| 2026-12-22 E-01 | 2B | v2 | 75% | 75% | 2% | 0% | 100% | 22% | 3.2 s |
+| 2026-12-22 repeat | 2B | v2 | 75% | 75% | 2% | 0% | 100% | 22% | 2.8 s |
+
+Excluded: `results/_excluded/20261222-171302_qwen3.5-4b-metal-v2` (see
+above).

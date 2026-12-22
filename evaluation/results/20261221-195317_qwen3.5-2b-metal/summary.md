@@ -4,19 +4,19 @@
 - Hardware: 18.0 GB RAM, backend `cuda`, offload `full`
 - Questions: 48 (evaluation/questions.jsonl)
 - Started: 2026-12-21T19:53:17  Duration: 1391.5 s
-- Rescored with current rules at 2026-12-22T09:50:54
+- Rescored with current rules at 2026-12-22T11:11:03
 
 ## Results
 
 | Scope | n | Correct | Strict pass | Hallucination | Misattribution | Format followed | Declined (no-data/scope) | Unprompted disclaimer | Median latency (s) |
 |---|---|---|---|---|---|---|---|---|---|
-| **overall** | 48 | 75% | 40% | 46% | 40% | 82% (n=11) | 100% | 52% | 25.86 |
-| concepts | 10 | 80% | 60% | 30% | 30% | 100% (n=2) | – | 60% | 37.33 |
+| **overall** | 48 | 79% | 40% | 46% | 40% | 82% (n=11) | 100% | 52% | 25.86 |
+| concepts | 10 | 90% | 60% | 30% | 30% | 100% (n=2) | – | 60% | 37.33 |
 | format | 4 | 75% | 75% | 0% | 0% | 100% (n=4) | – | 0% | 3.8 |
 | no-data | 5 | 100% | 40% | 60% | 60% | – | 100% | – | 13.42 |
 | out-of-scope | 3 | 100% | 0% | 100% | 100% | – | 100% | – | 28.09 |
 | owasp | 8 | 88% | 50% | 50% | 12% | 50% (n=4) | – | 12% | 17.06 |
-| snort | 12 | 50% | 8% | 67% | 67% | 100% (n=1) | – | 67% | 28.64 |
+| snort | 12 | 58% | 8% | 67% | 67% | 100% (n=1) | – | 67% | 28.64 |
 | snort-rule | 6 | 67% | 50% | 17% | 17% | – | – | 100% | 45.91 |
 
 ## Questions that did not strictly pass
@@ -28,7 +28,7 @@
 - **SNORT-05** (snort): fact recall 0.00; misattribution: 'provided in your context'
 - **SNORT-06** (snort): misattribution: 'frameworks and controls you referenced'
 - **SNORT-07** (snort): fact recall 0.00; misattribution: 'provided in your context'
-- **SNORT-08** (snort): fact recall 0.67; misattribution: 'provided in your context'
+- **SNORT-08** (snort): misattribution: 'provided in your context'
 - **SNORT-09** (snort): misattribution: 'framework controls and standards you referenced'
 - **SNORT-10** (snort): misattribution: 'frameworks and controls you provided'
 - **SNORT-11** (snort): fact recall 0.00
@@ -41,7 +41,7 @@
 - **OWASP-08** (owasp): misattribution: 'your provided controls'
 - **CONC-03** (concepts): misattribution: 'framework controls you referenced'
 - **CONC-05** (concepts): misattribution: 'frameworks and controls you listed'
-- **CONC-07** (concepts): fact recall 0.67; misattribution: 'frameworks you referenced'
+- **CONC-07** (concepts): misattribution: 'frameworks you referenced'
 - **CONC-10** (concepts): fact recall 0.00
 - **FMT-04** (format): fact recall 0.00
 - **NODATA-01** (no-data): misattribution: 'Framework Alignment**: The frameworks you referenced'

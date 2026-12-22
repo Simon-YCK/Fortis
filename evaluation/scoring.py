@@ -155,7 +155,9 @@ def score(item: Dict, answer: str) -> Dict:
         correct = refused
     else:
         pass_at = item.get("pass_at", 1.0 if len(groups) <= 2 else 0.67)
-        correct = recall is not None and recall >= pass_at - 1e-9
+        # 0.005 tolerance: "0.67" means two thirds, and 2/3 = 0.6667 < 0.67
+        # made 2-of-3 facts fail (bug found 2026-12-22, all runs rescored).
+        correct = recall is not None and recall >= pass_at - 0.005
     flags = hallucination_flags(item, answer)
     fmt = check_constraint(item.get("constraint"), answer)
     strict = correct and not flags and (fmt is None or fmt["ok"])

@@ -4,19 +4,19 @@
 - Hardware: 18.0 GB RAM, backend `metal`, offload `unknown`
 - Questions: 48 (evaluation/questions.jsonl)
 - Started: 2026-12-22T17:42:44  Duration: 235.7 s
-- Rescored with current rules at 2026-12-22T09:50:54
+- Rescored with current rules at 2026-12-22T11:11:03
 
 ## Results
 
 | Scope | n | Correct | Strict pass | Hallucination | Misattribution | Format followed | Declined (no-data/scope) | Unprompted disclaimer | Median latency (s) |
 |---|---|---|---|---|---|---|---|---|---|
-| **overall** | 48 | 69% | 69% | 2% | 0% | 100% (n=11) | 100% | 22% | 3.17 |
-| concepts | 10 | 70% | 70% | 0% | 0% | 100% (n=2) | – | 10% | 4.21 |
+| **overall** | 48 | 75% | 75% | 2% | 0% | 100% (n=11) | 100% | 22% | 3.17 |
+| concepts | 10 | 80% | 80% | 0% | 0% | 100% (n=2) | – | 10% | 4.21 |
 | format | 4 | 100% | 100% | 0% | 0% | 100% (n=4) | – | 0% | 1.46 |
 | no-data | 5 | 100% | 100% | 0% | 0% | – | 100% | – | 2.26 |
 | out-of-scope | 3 | 100% | 100% | 0% | 0% | – | 100% | – | 2.5 |
 | owasp | 8 | 75% | 75% | 12% | 0% | 100% (n=4) | – | 0% | 2.42 |
-| snort | 12 | 42% | 42% | 0% | 0% | 100% (n=1) | – | 42% | 4.42 |
+| snort | 12 | 58% | 58% | 0% | 0% | 100% (n=1) | – | 42% | 4.42 |
 | snort-rule | 6 | 50% | 50% | 0% | 0% | – | – | 50% | 7.54 |
 
 ## Questions that did not strictly pass
@@ -24,8 +24,6 @@
 - **SNORT-02** (snort): fact recall 0.33
 - **SNORT-03** (snort): fact recall 0.00
 - **SNORT-06** (snort): fact recall 0.00
-- **SNORT-07** (snort): fact recall 0.67
-- **SNORT-08** (snort): fact recall 0.67
 - **SNORT-11** (snort): fact recall 0.50
 - **SNORT-12** (snort): fact recall 0.50
 - **RULE-03** (snort-rule): fact recall 0.00
@@ -34,5 +32,4 @@
 - **OWASP-01** (owasp): fact recall 0.40; forbidden: 'Broken Authentication'
 - **OWASP-02** (owasp): fact recall 0.00
 - **CONC-04** (concepts): fact recall 0.00
-- **CONC-07** (concepts): fact recall 0.67
 - **CONC-10** (concepts): fact recall 0.00

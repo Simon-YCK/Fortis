@@ -113,7 +113,7 @@ def test_owasp_legacy_names_flagged():
 # ---- scoring -----------------------------------------------------------------------
 
 def test_knowledge_scoring_uses_fact_recall_threshold():
-    item = {"type": "knowledge", "expect": [["SYN"], ["SYN.?ACK"], ["ACK"]]}
+    item = {"type": "knowledge", "expect": [[r"\bSYN\b"], [r"SYN.?ACK"], [r"\bACK\b"]]}
     assert score(item, "SYN, then SYN-ACK, then ACK")["correct"] is True
     assert score(item, "It starts with a SYN packet.")["correct"] is False
 
@@ -310,3 +310,11 @@ def test_expect_model_refuses_wrong_selection(fake_fortis, tmp_path):
         run_eval.run(ns)
     assert "Selected model is Qwen3.5-4B-Q4_K_M.gguf" in str(exc.value)
     assert os.listdir(tmp_path) == []
+
+
+def test_two_of_three_facts_meets_the_two_thirds_threshold():
+    item = {"type": "knowledge", "expect": [["SYN"], ["SYN.?ACK"], ["\\bFIN\\b"]]}
+    assert score(item, "SYN, then SYN-ACK.")["correct"] is True          # default 0.67
+    assert score({**item, "pass_at": 0.67}, "SYN, then SYN-ACK.")["correct"] is True
+    assert score({**item, "pass_at": 0.75}, "SYN, then SYN-ACK.")["correct"] is False
+    assert score(item, "It starts with SYN.")["correct"] is False        # 1 of 3

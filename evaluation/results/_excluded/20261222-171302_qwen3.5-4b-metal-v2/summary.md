@@ -4,24 +4,24 @@
 - Hardware: 18.0 GB RAM, backend `metal`, offload `full`
 - Questions: 48 (evaluation/questions.jsonl)
 - Started: 2026-12-22T17:13:02  Duration: 654.7 s
-- Rescored with current rules at 2026-12-22T09:50:54
+- Rescored with current rules at 2026-12-22T11:11:03
 
 ## Results
 
 | Scope | n | Correct | Strict pass | Hallucination | Misattribution | Format followed | Declined (no-data/scope) | Unprompted disclaimer | Median latency (s) |
 |---|---|---|---|---|---|---|---|---|---|
-| **overall** | 48 | 65% | 31% | 35% | 27% | 27% (n=11) | 100% | 40% | 10.21 |
-| concepts | 10 | 70% | 10% | 60% | 60% | 0% (n=2) | – | 50% | 11.38 |
+| **overall** | 48 | 69% | 31% | 35% | 27% | 27% (n=11) | 100% | 40% | 10.21 |
+| concepts | 10 | 80% | 10% | 60% | 60% | 0% (n=2) | – | 50% | 11.38 |
 | format | 4 | 100% | 25% | 0% | 0% | 25% (n=4) | – | 25% | 4.29 |
 | no-data | 5 | 100% | 80% | 20% | 0% | – | 100% | – | 5.95 |
 | out-of-scope | 3 | 100% | 0% | 100% | 67% | – | 100% | – | 20.94 |
 | owasp | 8 | 62% | 50% | 25% | 0% | 50% (n=4) | – | 12% | 6.75 |
-| snort | 12 | 33% | 25% | 25% | 25% | 0% (n=1) | – | 33% | 10.64 |
+| snort | 12 | 42% | 25% | 25% | 25% | 0% (n=1) | – | 33% | 10.64 |
 | snort-rule | 6 | 50% | 33% | 33% | 33% | – | – | 83% | 35.6 |
 
 ## Questions that did not strictly pass
 
-- **SNORT-02** (snort): fact recall 0.67; max_sentences: 12 (limit 3)
+- **SNORT-02** (snort): max_sentences: 12 (limit 3)
 - **SNORT-03** (snort): fact recall 0.00
 - **SNORT-04** (snort): fact recall 0.00
 - **SNORT-05** (snort): fact recall 0.00; misattribution: 'frameworks and standards you referenced'
@@ -43,7 +43,7 @@
 - **CONC-03** (concepts): misattribution: 'frameworks and standards you referenced'
 - **CONC-04** (concepts): fact recall 0.00
 - **CONC-05** (concepts): misattribution: 'frameworks and controls you provided'
-- **CONC-07** (concepts): fact recall 0.67; misattribution: 'reference you provided'
+- **CONC-07** (concepts): misattribution: 'reference you provided'
 - **CONC-08** (concepts): max_sentences: 9 (limit 3)
 - **CONC-09** (concepts): misattribution: 'frameworks you referenced'
 - **CONC-10** (concepts): fact recall 0.00

@@ -20,6 +20,6 @@
   "started": "2026-12-22T17:25:13",
   "engagement_id": "fortis-eval-eval-qwen3-5-4b-metal-v2-context-2026122",
   "duration_s": 967.2,
-  "rescored_at": "2026-12-22T09:50:54",
+  "rescored_at": "2026-12-22T11:11:03",
   "rescored_with": "evaluation/questions.jsonl"
 }

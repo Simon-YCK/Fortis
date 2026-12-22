@@ -2,8 +2,8 @@
   "overall": {
     "n": 48,
     "errors": 0,
-    "correct_rate": 0.771,
-    "strict_pass_rate": 0.375,
+    "correct_rate": 0.812,
+    "strict_pass_rate": 0.417,
     "hallucination_rate": 0.458,
     "misattribution_rate": 0.417,
     "mean_fact_recall": 0.822,
@@ -18,8 +18,8 @@
     "concepts": {
       "n": 10,
       "errors": 0,
-      "correct_rate": 0.8,
-      "strict_pass_rate": 0.4,
+      "correct_rate": 0.9,
+      "strict_pass_rate": 0.5,
       "hallucination_rate": 0.4,
       "misattribution_rate": 0.4,
       "mean_fact_recall": 0.867,
@@ -93,8 +93,8 @@
     "snort": {
       "n": 12,
       "errors": 0,
-      "correct_rate": 0.583,
-      "strict_pass_rate": 0.167,
+      "correct_rate": 0.667,
+      "strict_pass_rate": 0.25,
       "hallucination_rate": 0.5,
       "misattribution_rate": 0.5,
       "mean_fact_recall": 0.75,

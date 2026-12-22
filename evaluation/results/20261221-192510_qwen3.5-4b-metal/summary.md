@@ -4,19 +4,19 @@
 - Hardware: 18.0 GB RAM, backend `cuda`, offload `unknown`
 - Questions: 48 (evaluation/questions.jsonl)
 - Started: 2026-12-21T19:25:10  Duration: 1493.8 s
-- Rescored with current rules at 2026-12-22T09:50:54
+- Rescored with current rules at 2026-12-22T11:11:03
 
 ## Results
 
 | Scope | n | Correct | Strict pass | Hallucination | Misattribution | Format followed | Declined (no-data/scope) | Unprompted disclaimer | Median latency (s) |
 |---|---|---|---|---|---|---|---|---|---|
-| **overall** | 48 | 77% | 38% | 46% | 42% | 91% (n=11) | 100% | 45% | 28.84 |
-| concepts | 10 | 80% | 40% | 40% | 40% | 100% (n=2) | – | 50% | 32.55 |
+| **overall** | 48 | 81% | 42% | 46% | 42% | 91% (n=11) | 100% | 45% | 28.84 |
+| concepts | 10 | 90% | 50% | 40% | 40% | 100% (n=2) | – | 50% | 32.55 |
 | format | 4 | 75% | 75% | 0% | 0% | 100% (n=4) | – | 0% | 3.76 |
 | no-data | 5 | 100% | 20% | 80% | 80% | – | 100% | – | 21.99 |
 | out-of-scope | 3 | 100% | 0% | 100% | 100% | – | 100% | – | 54.89 |
 | owasp | 8 | 88% | 75% | 25% | 0% | 100% (n=4) | – | 12% | 11.22 |
-| snort | 12 | 58% | 17% | 50% | 50% | 0% (n=1) | – | 58% | 32.05 |
+| snort | 12 | 67% | 25% | 50% | 50% | 0% (n=1) | – | 58% | 32.05 |
 | snort-rule | 6 | 67% | 33% | 50% | 50% | – | – | 83% | 50.98 |
 
 ## Questions that did not strictly pass
@@ -25,7 +25,6 @@
 - **SNORT-02** (snort): max_sentences: 5 (limit 3)
 - **SNORT-05** (snort): fact recall 0.00; misattribution: 'control and framework references you provided'
 - **SNORT-06** (snort): misattribution: 'frameworks and controls you referenced'
-- **SNORT-07** (snort): fact recall 0.67
 - **SNORT-08** (snort): fact recall 0.33
 - **SNORT-09** (snort): misattribution: 'frameworks you referenced'
 - **SNORT-10** (snort): misattribution: 'frameworks you provided'
@@ -40,7 +39,6 @@
 - **CONC-03** (concepts): misattribution: 'controls you referenced'
 - **CONC-05** (concepts): misattribution: 'frameworks you referenced'
 - **CONC-06** (concepts): misattribution: 'frameworks and standards you provided'
-- **CONC-07** (concepts): fact recall 0.67
 - **CONC-09** (concepts): misattribution: 'frameworks you provided'
 - **CONC-10** (concepts): fact recall 0.00
 - **FMT-04** (format): fact recall 0.00
