@@ -8,7 +8,7 @@ the Stage 2 harness (`evaluation/`, 48 questions; see
 
 | ID | Enhancement | Table 9 category | Status |
 |----|-------------|------------------|--------|
-| E-01 | Prompt layout v2: retrieved context no longer presented as user input | Engineering (RAG quality) | Implemented; 4B v2 evaluation pending |
+| E-01 | Prompt layout v2: retrieved context no longer presented as user input | Engineering (RAG quality) | **Done** |
 
 ---
 
@@ -95,50 +95,51 @@ passed.
 ### Evaluation
 
 Same harness, same 48 questions, same machine (Apple M3 Pro, Metal). All
-runs scored with the same rules (second review of 2026-12-22 in
-`evaluation/README.md`, which also lowered the baseline misattribution
-figures).
+runs scored with the same, final rules (three corrections, each applied to
+every run: see `evaluation/README.md`).
 
 | Run | Model | Prompt | Correct | Strict pass | Hallucination | Misattribution | Format followed | Unprompted disclaimer | Median latency |
 |---|---|---|---|---|---|---|---|---|---|
-| Baseline | 4B | v1 | 77% | 38% | 46% | 42% | 91% | 45% | 28.8 s |
-| Ablation | 4B | v2-context | 75% | 73% | 4% | 0% | 100% | 42% | 19.9 s |
-| E-01 | 4B | v2 | pending rerun | | | | | | |
-| Baseline | 2B | v1 | 75% | 40% | 46% | 40% | 82% | 52% | 25.9 s |
-| E-01 | 2B | v2 | 69% | 69% | 2% | 0% | 100% | 22% | 3.2 s |
-| Repeat | 2B | v2 | 69% | 69% | 2% | 0% | 100% | 22% | 2.8 s |
+| Baseline | 4B | v1 | 81% | 42% | 46% | 42% | 91% | 45% | 28.8 s |
+| Ablation | 4B | v2-context | 83% | 81% | 4% | 0% | 100% | 42% | 19.9 s |
+| **E-01** | 4B | **v2** | **81%** | **81%** | **2%** | **0%** | **100%** | **8%** | **5.8 s** |
+| Baseline | 2B | v1 | 79% | 40% | 46% | 40% | 82% | 52% | 25.9 s |
+| **E-01** | 2B | **v2** | 75% | **75%** | **2%** | **0%** | **100%** | **22%** | **3.2 s** |
+| Repeat | 2B | v2 | 75% | 75% | 2% | 0% | 100% | 22% | 2.8 s |
 
-A first "4B v2" run was excluded: it was served by a Fortis process started
-before E-01 (no prompt version reported) and ran at the 2B model's speed
-(see `evaluation/README.md`, Excluded run).
+Two runs were set aside: one served by a stale pre-E-01 process
+(`evaluation/results/_excluded/`), and one meant for 4B that ran on 2B,
+kept as the 2B repeat above (the runner recorded the real model).
 
-Findings so far:
+Findings:
 
-- **Moving the retrieved material alone removes misattribution** (4B:
-  42% → 0%) and almost doubles strict passes (38% → 73%) with the original
-  persona (`v2-context`). Format compliance also reaches 100%, because the
+- **Strict pass roughly doubles** (4B 42% → 81%, 2B 40% → 75%) and
+  **misattribution disappears** (42% / 40% → 0%) for both model sizes.
+- **Moving the retrieved material is what removes misattribution**: the
+  ablation (`v2-context`, original persona) already reaches 0% and 81%
+  strict pass. Format compliance also reaches 100% there, because the
   user's instruction is no longer buried under several thousand tokens of
-  context.
-- **The unprompted disclaimer comes from the persona**, not the layout:
-  unchanged by `v2-context` (45% → 42%), halved by the revised persona
-  (2B: 52% → 22%).
-- **New failure mode under `v2-context`:** labelled as a library, the
-  retrieved entries made the original persona ("Answer with verified
-  framework details") refuse questions the library does not cover (4B
-  RULE-05, RULE-06, SNORT-06: "not covered in the provided framework library
-  entries"). The v2 persona states that tools like Snort are in scope.
-- **Correctness did not improve** and dropped for 2B (75% → 69%): 6
-  regressions against 3 fixes. Some are genuine over-refusals (CONC-04:
-  "Anderson" treated as a fictional character; SNORT-12: "cannot access your
-  snort.conf"), others are wrong option letters (SNORT-06 `-L`). With one run
-  per setting, 3 questions (6 points) is at the edge of run-to-run noise;
-  the 4B v2 run will show whether it holds for the larger model.
-- **Run-to-run variation is small.** A second 2B v2 run (made while
-  intending 4B; the runner recorded the real model) produced 47 of 48
-  word-for-word identical answers and the same score on every question, so
-  the large changes above are not sampling noise.
-- Answers are much shorter (2B median 3,495 → 626 characters), which is
-  most of the latency drop (25.9 s → 3.2 s).
+  retrieved text.
+- **The unprompted disclaimer comes from the persona**: unchanged by the
+  layout alone (45% → 42%), down to 8% (4B) and 22% (2B) with the revised
+  persona.
+- **The persona change was also needed for a side effect of the new
+  layout**: with the material labelled as a library, the original persona
+  refused questions the library does not cover (v2-context: RULE-05,
+  RULE-06, SNORT-06, "not covered in the provided framework library
+  entries"). With v2, RULE-05 is answered again.
+- **Correctness is unchanged for 4B (81% → 81%) and 2 questions lower for
+  2B (79% → 75%).** E-01 fixes how answers are framed, not what the model
+  knows: the remaining wrong answers are invented Snort options (`live`,
+  `--output-file`, `-L`) and wrong option meanings (`-c`), which no prompt
+  change addresses. 2B also over-refuses CONC-04 ("Anderson" taken for a
+  fictional character).
+- **Answers are shorter and faster**: median latency 28.8 s → 5.8 s (4B)
+  and 25.9 s → 3.2 s (2B), mostly because answers no longer carry
+  disclaimers, forced control mappings and severity sections (2B median
+  length 3,495 → 626 characters).
+- **Run-to-run variation is small**: the 2B repeat reproduced 47 of 48
+  answers word for word and every per-question score.
 
 ### Limitations
 
