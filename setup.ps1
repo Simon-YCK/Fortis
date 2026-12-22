@@ -131,7 +131,27 @@ if ($LASTEXITCODE -ne 0) {
     }
 } else {
     Write-Host "  [ok] AI engine present"
-    if (-not (Test-Path $marker)) { New-Item -ItemType File -Path $marker -Force | Out-Null }
+}
+# The CUDA marker means "this wheel can offload to an NVIDIA GPU". Decide it on
+# every run from the installed wheel (NVIDIA GPU visible and llama.cpp reports
+# GPU offload support). Re-runs used to create it unconditionally, so CPU-only
+# installs claimed CUDA (T-09).
+$gpuOk = $false
+try {
+    $smi = Get-Command nvidia-smi -ErrorAction SilentlyContinue
+    if ($smi) {
+        & nvidia-smi -L | Out-Null
+        if ($LASTEXITCODE -eq 0) {
+            Invoke-Native { & $venvPy -c "import llama_cpp, sys; sys.exit(0 if llama_cpp.llama_supports_gpu_offload() else 1)" 2>$null } | Out-Null
+            if ($LASTEXITCODE -eq 0) { $gpuOk = $true }
+        }
+    }
+} catch {}
+$LASTEXITCODE = 0
+if ($gpuOk) {
+    New-Item -ItemType File -Path $marker -Force | Out-Null
+} elseif (Test-Path $marker) {
+    Remove-Item -Force $marker
 }
 
 # 5. offline self-test (fast, no model download)

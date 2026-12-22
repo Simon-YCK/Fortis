@@ -17,6 +17,7 @@ entries are added at the bottom. Each entry links to the commit that fixes it.
 | T-06 | First launch shows "Server Failed to Start" (HTTP 503) | High (blocks first launch) | **Fixed** |
 | T-07 | Model dialog: "Chat & analysis" lists no models on any machine | Medium (UX, hides main role) | **Fixed** |
 | T-08 | macOS hardware detection: RAM always 8 GB, NVIDIA-only VRAM, GPU unused | High (wrong tier, slow) | **Fixed** |
+| T-09 | Setup re-runs create the CUDA marker on any machine (Macs report "cuda") | Low (wrong status; could mislead CUDA offload) | **Fixed** |
 
 ---
 
@@ -604,6 +605,68 @@ Evidence: [dialog, 4B selectable](evidence/T-08/T08-02-model-dialog.png) ·
 [clean exit, after](evidence/T-08/T08-06-exit-clean-after.png) ·
 before: [dialog](evidence/T-03/T03-02-model-dialog.png),
 [CPU-only load](evidence/T-03/T03-04-first-answer.png)
+
+## T-09: Setup re-runs mark every machine as "CUDA verified"
+
+**Date found / fixed:** 2026-12-21 / 2026-12-22
+**Status:** Fixed
+
+### Symptom
+
+Both Stage 2 baseline runs recorded `backend_wheel: "cuda"` in `run.json`
+on the Apple M3 Pro, which has no NVIDIA GPU; the models actually ran on
+Metal (`n_gpu_layers=999`). The repo folder contained `.llama-cuda-ok`,
+created on 2026-12-06, the day of the first `setup.sh` run.
+
+### Diagnosis
+
+`.llama-cuda-ok` is meant to say "the installed llama.cpp wheel was verified
+to offload to an NVIDIA GPU". `engine/llama_engine.py` `_backend_wheel()`
+reports `cuda` whenever it exists, and `engine/hardware.py` `can_use_cuda()`
+needs it (plus NVIDIA VRAM) before offloading with CUDA.
+
+- First run (`llama_cpp` not yet installed): the marker is written only
+  after an NVIDIA check, as intended.
+- **Every later run** (`llama_cpp` already importable) took the other
+  branch: `setup.sh` ran `[ -f "$MARKER" ] || touch "$MARKER"`, and
+  `setup.ps1` the PowerShell equivalent, with no check at all.
+
+So from the second run on, every machine claimed a verified CUDA wheel. On a
+Mac this only mislabels the status (`can_use_cuda()` still needs NVIDIA
+VRAM). On an NVIDIA machine where the CUDA wheel had failed and the CPU wheel
+was installed, Fortis would believe it had CUDA and request GPU layers that
+the CPU build ignores, while the UI reported "offloaded (CUDA)".
+
+### Fix
+
+- `setup.sh` / `setup.ps1`: the marker is decided on **every** run from the
+  installed wheel. It is created only when an NVIDIA GPU is visible
+  (`nvidia-smi -L`), and (Linux) `libcuda` loads, and
+  `llama_cpp.llama_supports_gpu_offload()` is true; otherwise any stale
+  marker is removed. The unconditional `touch` on re-runs is gone.
+- `_backend_wheel()` reports `cuda` only if the marker exists **and** an
+  NVIDIA GPU is present, so a stale marker can no longer mislabel a Mac.
+  `test_hardware_offload.py::test_backend_wheel_variants` covers the stale
+  marker case (falls back to `metal` / `cpu`).
+
+### Verification
+
+The `setup.sh` marker block was run in isolation with a fake `nvidia-smi`
+and a fake interpreter:
+
+| Situation | Marker before | Marker after |
+|---|---|---|
+| Mac re-run (no `nvidia-smi`), stale marker | yes | removed |
+| NVIDIA GPU, CPU-only wheel, stale marker | yes | removed |
+| NVIDIA GPU, CUDA wheel, no marker | no | created |
+| NVIDIA GPU, CUDA wheel, marker present | yes | kept |
+
+Full test suite: 288 passed. On the Mac, re-running `setup.sh` removed the
+stale marker and `/api/model/status` reports `backend_wheel: "metal"`
+(evidence below). `setup.ps1` was changed the same way but not run on
+Windows.
+
+Evidence: [marker removed, status metal](evidence/T-09/T09-after-status-metal.png)
 
 ---
 

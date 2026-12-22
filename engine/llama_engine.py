@@ -76,16 +76,19 @@ def model_status() -> Optional[str]:
 
 def _backend_wheel() -> str:
     """Which llama-cpp wheel flavor is usable: "cuda" when the verified CUDA
-    marker exists and llama_cpp imports, "metal" on Apple Silicon when the
-    build supports GPU offload, "cpu" when llama_cpp imports otherwise,
-    "none" when there is no llama_cpp at all."""
+    marker exists, an NVIDIA GPU is present and llama_cpp imports, "metal"
+    on Apple Silicon when the build supports GPU offload, "cpu" when
+    llama_cpp imports otherwise, "none" when there is no llama_cpp at all.
+
+    The NVIDIA check guards against a stale marker: setup scripts used to
+    create it on every re-run, so Macs reported "cuda" (T-09)."""
     try:
         import llama_cpp  # noqa: F401
     except Exception:
         return "none"
     try:
-        from engine.hardware import can_use_metal, cuda_marker_exists
-        if cuda_marker_exists():
+        from engine.hardware import can_use_metal, cuda_marker_exists, _has_nvidia
+        if cuda_marker_exists() and _has_nvidia():
             return "cuda"
         return "metal" if can_use_metal() else "cpu"
     except Exception:

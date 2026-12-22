@@ -74,12 +74,7 @@ if ! "$VPY" -c "import llama_cpp" >/dev/null 2>&1; then
             "$VPY" -m pip uninstall --disable-pip-version-check --yes llama_cpp_python >/dev/null 2>&1 || true
         fi
     fi
-    if [ "$OK" = "1" ]; then
-        if command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi -L >/dev/null 2>&1 \
-            && "$VPY" -c "import ctypes; ctypes.CDLL('libcuda.so.1')" >/dev/null 2>&1; then
-            touch "$MARKER"
-        fi
-    else
+    if [ "$OK" != "1" ]; then
         echo "  [X] No prebuilt llama-cpp-python wheel for this system."
         echo "      Options:"
         echo "        1. Install Visual Studio Build Tools / build-essential + CMake and rerun (builds from source)."
@@ -88,7 +83,16 @@ if ! "$VPY" -c "import llama_cpp" >/dev/null 2>&1; then
     fi
 else
     echo "  [ok] AI engine present"
-    [ -f "$MARKER" ] || touch "$MARKER"
+fi
+# The CUDA marker means "this wheel can offload to an NVIDIA GPU". Decide it
+# on every run from the installed wheel: an NVIDIA GPU is visible, libcuda
+# loads and llama.cpp reports GPU offload support. Re-runs used to create it
+# unconditionally, so Macs and CPU-only machines claimed CUDA (T-09).
+if command -v nvidia-smi >/dev/null 2>&1 && nvidia-smi -L >/dev/null 2>&1 \
+    && "$VPY" -c "import ctypes, llama_cpp, sys; ctypes.CDLL('libcuda.so.1'); sys.exit(0 if llama_cpp.llama_supports_gpu_offload() else 1)" >/dev/null 2>&1; then
+    touch "$MARKER"
+else
+    rm -f "$MARKER"
 fi
 
 # 5. offline self-test

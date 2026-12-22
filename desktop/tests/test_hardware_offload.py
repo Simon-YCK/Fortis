@@ -345,8 +345,17 @@ def test_backend_wheel_variants(monkeypatch):
     fake = types.ModuleType("llama_cpp")
 
     monkeypatch.setitem(sys.modules, "llama_cpp", fake)
+    monkeypatch.setattr("engine.hardware._has_nvidia", lambda: True)
     monkeypatch.setattr("engine.hardware.cuda_marker_exists", lambda: True)
     assert le._backend_wheel() == "cuda"
+
+    # T-09: a stale marker on a machine without an NVIDIA GPU is not CUDA
+    monkeypatch.setattr("engine.hardware._has_nvidia", lambda: False)
+    assert le._backend_wheel() == "cpu"
+    monkeypatch.setattr("engine.hardware.can_use_metal", lambda: True)
+    assert le._backend_wheel() == "metal"
+    monkeypatch.setattr("engine.hardware.can_use_metal", lambda: False)
+    monkeypatch.setattr("engine.hardware._has_nvidia", lambda: True)
 
     monkeypatch.setattr("engine.hardware.cuda_marker_exists", lambda: False)
     assert le._backend_wheel() == "cpu"
