@@ -105,6 +105,10 @@ def render_markdown(run: dict, summary: dict, rows: list) -> str:
                f"offload `{hw.get('offload', '?')}`")
     out.append(f"- Questions: {summary['overall']['n']} ({run.get('questions_file')})")
     out.append(f"- Started: {run.get('started')}  Duration: {run.get('duration_s', '?')} s")
+    if run.get("loaded_model_after_run"):
+        out.append(f"- Loaded in engine after run: `{run['loaded_model_after_run']}`")
+    if run.get("warning"):
+        out.append(f"- **WARNING: {run['warning']}**")
     if run.get("rescored_at"):
         out.append(f"- Rescored with current rules at {run['rescored_at']}")
     out += ["", "## Results", "",
@@ -152,6 +156,13 @@ def run(args) -> str:
         sys.exit("Fortis has no model loaded (stub mode), so answers would be placeholders. "
                  "Pick a model in the Model dialog first, or pass --allow-stub to test the harness itself.")
 
+    pv = status.get("prompt_version")
+    print(f"Fortis at {args.url}: model {os.path.basename(model) if model else 'none'}, "
+          f"prompt {pv or 'NOT REPORTED (server code older than E-01)'}", flush=True)
+    if pv is None:
+        print("WARNING: this server does not report its prompt version. If you expected v2, "
+              "an older Fortis is still running: close every Fortis window and start it again.", flush=True)
+
     items = load_questions(args.questions, args.ids, args.category, args.limit)
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M%S")
     label = args.label or os.path.splitext(os.path.basename(model or "stub"))[0]
@@ -192,6 +203,15 @@ def run(args) -> str:
             print(f"[{i:>2}/{len(items)}] {mark} {item['id']:<10} {latency:>6.1f}s {extra}", flush=True)
 
     run_info["duration_s"] = round(time.perf_counter() - t_run, 1)
+    # Which file the engine actually loaded (the selection alone does not prove it).
+    try:
+        loaded = client.model_status().get("loaded_model")
+    except Exception:
+        loaded = None
+    run_info["loaded_model_after_run"] = loaded
+    if loaded and run_info["model"] and loaded != run_info["model"]:
+        run_info["warning"] = f"selected {run_info['model']} but the engine had {loaded} loaded"
+        print(f"WARNING: {run_info['warning']}", flush=True)
     with open(os.path.join(folder, "run.json"), "w") as f:
         json.dump(run_info, f, indent=2)
     summary = write_summary(folder, run_info, rows)

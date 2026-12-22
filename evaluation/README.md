@@ -123,7 +123,9 @@ creates the CUDA marker file on any machine where llama.cpp is already
 installed (see troubleshooting log, T-09). The offload itself was correct
 (`n_gpu_layers=999`, Metal).
 
-## Baseline (2026-12-21, Apple M3 Pro 18 GB, Metal, after rescoring)
+## Baseline (2026-12-21, Apple M3 Pro 18 GB, Metal, after the first rescoring)
+
+Superseded by "All runs (current rules)" below.
 
 | Model | Correct | Strict pass | Hallucination | Misattribution | Format followed | Declined | Unprompted disclaimer | Median latency |
 |---|---|---|---|---|---|---|---|---|
@@ -134,3 +136,34 @@ Main finding: content is usually right (75–77%), but about half of all
 answers present Fortis's retrieved framework text as something the user
 supplied. That single prompt-construction problem (T-03 observations)
 drives most strict failures, for both model sizes.
+
+## Second scoring review (2026-12-22, after the E-01 runs)
+
+| Finding | Case | Rule change |
+|---|---|---|
+| False positive (3) | 4B v2-context: "not covered in the provided framework library entries", passive wording that is literally true of Fortis's own library under prompt v2 | the passive pattern `provided framework/reference` is dropped; only explicit attribution to the user ("the references **you** provided", "**your** framework", "**you** stated that no documents…") counts |
+| False negative (1) | 2B v2 OWASP-05 repeats the corpus description of A10 ("unusual or unpredictable conditions…") without the category name | that description added as an accepted answer |
+
+Every run was rescored with these rules, so the baseline numbers changed
+too (misattribution 52% → 42% for 4B, 48% → 40% for 2B): the passive
+phrase had inflated them. Comparisons below all use the same rules.
+
+### Excluded run
+
+`results/_excluded/20261222-171302_qwen3.5-4b-metal-v2/` was labelled v2
+but is not a v2 run: the server did not report a prompt version (code older
+than E-01; a Fortis window from earlier was still running), and its token
+rate (~80 tokens/s on long answers) matches the 2B model, not the selected
+4B (~30 tokens/s). Since then the runner prints the server's prompt version
+before starting and records the model actually loaded after the run
+(`loaded_model_after_run`), warning if it differs from the selection.
+
+## All runs (current rules)
+
+| Run | Model | Prompt | Correct | Strict pass | Hallucination | Misattribution | Format followed | Unprompted disclaimer | Median latency |
+|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-21 baseline | 4B | v1 | 77% | 38% | 46% | 42% | 91% | 45% | 28.8 s |
+| 2026-12-21 baseline | 2B | v1 | 75% | 40% | 46% | 40% | 82% | 52% | 25.9 s |
+| 2026-12-22 ablation | 4B | v2-context | 75% | 73% | 4% | 0% | 100% | 42% | 19.9 s |
+| 2026-12-22 E-01 | 2B | v2 | 69% | 69% | 2% | 0% | 100% | 22% | 3.2 s |
+| E-01 | 4B | v2 | pending rerun | | | | | | |

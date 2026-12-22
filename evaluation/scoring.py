@@ -29,7 +29,9 @@ FLAGS = re.IGNORECASE | re.DOTALL
 MISATTRIBUTION = [
     r"(framework|control|reference|standard)s?\b[^.\n]{0,40}\byou(\s+have)?\s+"
     r"(provided|listed|supplied|shared|gave|mentioned|referenced|specified)",
-    r"\b(provided|supplied|listed)\s+(framework|control|reference|standard)s?\b",
+    # (Removed 2026-12-22: passive "the provided framework references" also
+    # matched correct v2 wording about Fortis's own library; only explicit
+    # attribution to the user counts. See evaluation/README.md.)
     r"\byour\s+(framework|frameworks|listed controls|provided controls|controls list)\b",
     # Added after the 2026-12-21 manual review (see evaluation/README.md):
     # Fortis's own "No uploaded documents matched" note attributed to the user,

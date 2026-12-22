@@ -131,6 +131,7 @@ def test_status_endpoint_reports_prompt_version(version):
     version("v2-context")
     body = TestClient(server_app).get("/api/model/status").json()
     assert body["prompt_version"] == "v2-context"
+    assert "loaded_model" in body
 
 
 def test_bogus_role_adds_no_preset_in_v2(version, monkeypatch):

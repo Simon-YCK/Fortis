@@ -74,7 +74,6 @@ def test_misattribution_detected_in_t03_phrasings():
     for text in [
         "I can answer this using the framework references you provided.",
         "reference the specific controls you listed (NIST 800-53 SI-10)",
-        "Based on the provided framework references, the difference is",
         "not a difference in the specific controls listed in your framework",
     ]:
         assert any(f.startswith("misattribution") for f in hallucination_flags(item, text)), text
@@ -158,6 +157,7 @@ def test_summary_rates():
 
 class _FakeFortis(BaseHTTPRequestHandler):
     model = "/models/Qwen3.5-4B-Q4_K_M.gguf"
+    loaded = "Qwen3.5-4B-Q4_K_M.gguf"
     asked = []
 
     def _send(self, obj, code=200):
@@ -170,7 +170,8 @@ class _FakeFortis(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == "/api/model/status":
-            self._send({"active_model": self.model, "warning": None,
+            self._send({"active_model": self.model, "warning": None, "prompt_version": "v2",
+                        "loaded_model": self.loaded,
                         "hardware": {"ram_gb": 18.0, "backend_wheel": "metal", "offload": "full"}})
         else:
             self._send({"detail": "nope"}, 404)
@@ -214,6 +215,9 @@ def test_runner_end_to_end_writes_results(fake_fortis, tmp_path, capsys):
     assert all(a["history"] == [] and a["engagement_id"] == "fortis-eval-x" for a in _FakeFortis.asked)
     run_info = json.load(open(os.path.join(folder, "run.json")))
     assert run_info["model"] == "Qwen3.5-4B-Q4_K_M.gguf"
+    assert run_info["prompt_version"] == "v2"
+    assert run_info["loaded_model_after_run"] == "Qwen3.5-4B-Q4_K_M.gguf"
+    assert "warning" not in run_info
     assert "| **overall** | 2 | 100% |" in open(os.path.join(folder, "summary.md")).read()
 
 
@@ -259,3 +263,37 @@ def test_rescore_handles_rows_saved_before_format_check_rename(tmp_path):
     (folder / "answers.jsonl").write_text(json.dumps(old_row) + "\n")
     run_eval.rescore(str(folder), QUESTIONS)
     assert json.loads((folder / "answers.jsonl").read_text())["constraint"] == {"max_sentences": 1}
+
+
+def test_runner_warns_when_loaded_model_differs_from_selection(fake_fortis, tmp_path, monkeypatch, capsys):
+    """Seen on 2026-12-22: a stale Fortis served a run whose speed matched 2B
+    while the selection said 4B. The runner now records and flags this."""
+    monkeypatch.setattr(_FakeFortis, "loaded", "Qwen3.5-2B-Q4_K_M.gguf")
+    ns = run_eval.main.__globals__["argparse"].Namespace(
+        url=fake_fortis, questions=QUESTIONS, out=str(tmp_path), label="w", ids=["CONC-05"],
+        category=None, limit=None, role=None, timeout=10, allow_stub=False, rescore=None)
+    folder = run_eval.run(ns)
+    run_info = json.load(open(os.path.join(folder, "run.json")))
+    assert "2B" in run_info["warning"]
+    assert "WARNING" in open(os.path.join(folder, "summary.md")).read()
+    assert "WARNING" in capsys.readouterr().out
+
+
+def test_runner_warns_when_server_does_not_report_prompt_version(fake_fortis, tmp_path, monkeypatch, capsys):
+    def old_status(self):
+        self._send({"active_model": self.model, "warning": None, "hardware": {}})
+    monkeypatch.setattr(_FakeFortis, "do_GET", old_status)
+    ns = run_eval.main.__globals__["argparse"].Namespace(
+        url=fake_fortis, questions=QUESTIONS, out=str(tmp_path), label="o", ids=["CONC-05"],
+        category=None, limit=None, role=None, timeout=10, allow_stub=False, rescore=None)
+    run_eval.run(ns)
+    assert "older than E-01" in capsys.readouterr().out
+
+
+def test_passive_provided_wording_is_not_misattribution():
+    """Passive "provided" does not say who provided it; with prompt v2 it is
+    literally true of Fortis's own library. Only explicit attribution to the
+    user counts (rule change of 2026-12-22, applied to every run)."""
+    for text in ["This is not covered in the provided framework library entries.",
+                 "Based on the provided framework references, the difference is"]:
+        assert hallucination_flags({"expect": []}, text) == [], text
