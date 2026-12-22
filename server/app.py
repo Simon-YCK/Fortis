@@ -19,6 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+from core import rag
 from core.config import settings
 from core.main import app as core_app  # FastAPI app with all core routers
 import engine
@@ -66,6 +67,7 @@ async def model_status():
         "loaded": engine.llama_engine._STATE["model"] is not None,
         "load_error": engine.llama_engine._STATE["error"],
         "warning": warning,
+        "prompt_version": rag.prompt_version(),
     }
 
 

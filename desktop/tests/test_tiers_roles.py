@@ -221,8 +221,9 @@ def test_cti_preset_mentions_attack():
     assert "att&ck" in ROLE_PRESETS["cti"].lower() or "attack" in ROLE_PRESETS["cti"].lower()
 
 
-def test_build_chat_messages_with_grc_role_injects_preset():
+def test_build_chat_messages_with_grc_role_injects_preset(monkeypatch):
     from core.rag import ROLE_PRESETS, build_chat_messages, SYSTEM_PERSONA
+    monkeypatch.setattr("core.config.settings.prompt_version", "v1")  # original layout
     
     messages = build_chat_messages("test-eng", "test message", role="grc")
     system_content = messages[0]["content"]
@@ -231,8 +232,9 @@ def test_build_chat_messages_with_grc_role_injects_preset():
     assert ROLE_PRESETS["grc"] in system_content
 
 
-def test_build_chat_messages_with_none_role_uses_system_persona_only():
+def test_build_chat_messages_with_none_role_uses_system_persona_only(monkeypatch):
     from core.rag import ROLE_PRESETS, build_chat_messages, SYSTEM_PERSONA
+    monkeypatch.setattr("core.config.settings.prompt_version", "v1")  # original layout
     
     messages = build_chat_messages("test-eng", "test message", role=None)
     system_content = messages[0]["content"]
@@ -242,8 +244,9 @@ def test_build_chat_messages_with_none_role_uses_system_persona_only():
         assert role_preset not in system_content
 
 
-def test_build_chat_messages_with_bogus_role_uses_system_persona_only():
+def test_build_chat_messages_with_bogus_role_uses_system_persona_only(monkeypatch):
     from core.rag import ROLE_PRESETS, build_chat_messages, SYSTEM_PERSONA
+    monkeypatch.setattr("core.config.settings.prompt_version", "v1")  # original layout
     
     messages = build_chat_messages("test-eng", "test message", role="bogus")
     system_content = messages[0]["content"]

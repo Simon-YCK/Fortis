@@ -99,7 +99,7 @@ def _pct(x):
 
 def render_markdown(run: dict, summary: dict, rows: list) -> str:
     out = [f"# Fortis evaluation: {run.get('label')}", ""]
-    out.append(f"- Model: `{run.get('model') or 'unknown'}`")
+    out.append(f"- Model: `{run.get('model') or 'unknown'}`  Prompt: `{run.get('prompt_version', 'v1 (not reported)')}`")
     hw = run.get("hardware") or {}
     out.append(f"- Hardware: {hw.get('ram_gb', '?')} GB RAM, backend `{hw.get('backend_wheel', '?')}`, "
                f"offload `{hw.get('offload', '?')}`")
@@ -161,6 +161,7 @@ def run(args) -> str:
         "label": label,
         "model": os.path.basename(model) if model else None,
         "hardware": status.get("hardware"),
+        "prompt_version": status.get("prompt_version", "v1 (not reported)"),
         "url": args.url,
         "role": args.role,
         "questions_file": os.path.relpath(args.questions, os.path.dirname(HERE)),

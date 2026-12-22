@@ -85,6 +85,10 @@ class Settings:
     # (fewer, larger LLM calls) and the UI surfaces a progress endpoint.
     # Kept as one switch so stub/test runs exercise the same code paths.
     engine_slow_backend: bool = os.getenv("FORTIS_SLOW_BACKEND", "0") == "1"
+    # Chat prompt layout (core/rag.py): "v2" (default), "v2-context" (only the
+    # retrieved material moved out of the user turn) or "v1" (original).
+    # Kept switchable so evaluation runs can compare them (E-01).
+    prompt_version: str = os.getenv("FORTIS_PROMPT_VERSION", "v2")
 
     # ---- Embeddings ----
     embedding_model: str = os.getenv("EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5")

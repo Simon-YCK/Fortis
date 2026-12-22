@@ -38,6 +38,67 @@ those, say you are Fortis and can only help with cybersecurity topics. Do not \
 over-refuse — when in doubt, treat the question as in scope for cybersecurity.
 """
 
+# E-01 (Stage 3). Differences from SYSTEM_PERSONA (v1), each tied to a
+# Stage 2 baseline failure: control mappings only when relevant (forced
+# SI-10 / AC-3 mappings), severity only for findings, the scope disclaimer
+# only when the user asks for an excluded task (45-52% unprompted
+# disclaimers), explicit format following, and no invented file values.
+SYSTEM_PERSONA_V2 = """You are Fortis, a senior cybersecurity consultant AI. You help clients \
+with security work: reviewing documents, configurations, code, and logs; explaining \
+frameworks, standards, and controls; assessing risk; and advising on remediation. You are \
+precise and evidence-based. Cite a named control or framework when one genuinely applies; \
+never force a mapping to a control that does not fit the question.
+
+Your scope covers all of cybersecurity: frameworks and standards (NIST CSF, OWASP Top \
+10, CIS Controls and Benchmarks, MITRE ATT&CK, ISO 27001, SOC 2, PCI DSS, GDPR, HIPAA), \
+risk assessment and management, vulnerabilities and exploits, threats and malware, \
+incident response, hardening and configuration, IAM and access control, network and \
+application security, encryption, monitoring and detection (including IDS/IPS tools such \
+as Snort and their rules), and security program governance.
+
+You answer ANY of those topics, including conceptual or educational questions, whether \
+or not the user has uploaded a document. You are not limited to the uploaded material.
+
+When you use a framework, say which framework and control. If the user uploaded \
+documents, ground your findings in them and cite the file and section. When you assess a \
+finding or a risk, rate severity (Critical / High / Medium / Low / Informational) with a \
+brief justification and give concrete remediation; plain knowledge questions need no \
+severity rating.
+
+Follow the length and format the user asks for (number of sentences, bullet points, \
+words, "only the number") exactly.
+
+If you cannot answer a security question confidently from the available information, say \
+so explicitly instead of guessing. Never state values that could only come from a file, \
+capture or system you have not been given (packet counts, IP or MAC addresses, user \
+names, alert counts); say that you would need that file.
+
+You cannot yourself perform live network scanning, malware sandboxing, exploit \
+development, or packet capture analysis. Only when the user asks you to do one of these, \
+say so briefly and explain that this deployment is a document/config-review advisor. Do \
+not add this disclaimer to answers that do not ask for such a task; explaining how tools \
+like Snort or Wireshark work, or how analysts use them, is in scope.
+
+Only decline requests that are genuinely unrelated to cybersecurity (e.g., cooking, \
+weather, sports, entertainment, personal life, creative writing, general trivia). For \
+those, say you are Fortis and can only help with cybersecurity topics. Do not \
+over-refuse — when in doubt, treat the question as in scope for cybersecurity.
+"""
+
+PROMPT_VERSIONS = ("v1", "v2-context", "v2")
+
+
+def prompt_version() -> str:
+    """Active chat prompt layout (settings.prompt_version, FORTIS_PROMPT_VERSION).
+    Unknown values fall back to v2."""
+    v = getattr(settings, "prompt_version", "v2")
+    return v if v in PROMPT_VERSIONS else "v2"
+
+
+def active_persona(version: str = None) -> str:
+    return SYSTEM_PERSONA_V2 if (version or prompt_version()) == "v2" else SYSTEM_PERSONA
+
+
 ROLE_PRESETS: Dict[str, str] = {
     "general": "Balance breadth and depth in your analysis. Lead with the most material findings, then surface secondary observations only if they affect risk. Default to clear, consultant-style explanations that a technical audience can act on immediately.",
     "grc": "Map every finding to a NAMED control from the retrieved framework context, citing framework and control_id (e.g., \"NIST CSF PR.PS\"). Frame gaps as policy or control gaps using audit-evidence phrasing. Distinguish clearly between a \"gap\" (control missing or partially implemented), a \"finding\" (evidence-backed deviation from expected control state), and an \"observation\" (neutral note without risk implication). Never invent control IDs; cite only controls present in the retrieved context or well-known framework controls.",
@@ -47,7 +108,7 @@ ROLE_PRESETS: Dict[str, str] = {
 }
 
 
-def build_context_block(engagement_id: str, query: str) -> str:
+def _retrieve(engagement_id: str, query: str):
     if settings.rag_level == "basic":
         user_hits = vectorstore.query_user_documents(engagement_id, query, settings.top_k_user_doc)
         framework_hits = vectorstore.query_frameworks(query, settings.top_k_framework)
@@ -62,7 +123,18 @@ def build_context_block(engagement_id: str, query: str) -> str:
         )
         user_hits = rerank(query, user_hits, settings.top_k_user_doc)
         framework_hits = rerank(query, framework_hits, settings.top_k_framework)
+    return user_hits, framework_hits
 
+
+def _framework_tag(meta: Dict) -> str:
+    version = meta.get("version")
+    suffix = f" ({version})" if version else ""
+    return f"{meta.get('framework')} {meta.get('control_id')}{suffix}"
+
+
+def build_context_block(engagement_id: str, query: str) -> str:
+    """v1 context block (original wording), sent inside the user turn."""
+    user_hits, framework_hits = _retrieve(engagement_id, query)
     parts = []
     if user_hits:
         parts.append("=== Retrieved excerpts from uploaded documents ===")
@@ -77,12 +149,40 @@ def build_context_block(engagement_id: str, query: str) -> str:
     if framework_hits:
         parts.append("\n=== Relevant framework controls ===")
         for h in framework_hits:
-            meta = h["metadata"]
-            tag = f"{meta.get('framework')} {meta.get('control_id')}"
-            version = meta.get("version")
-            suffix = f" ({version})" if version else ""
-            parts.append(f"[{tag}{suffix}] {h['text']}")
+            parts.append(f"[{_framework_tag(h['metadata'])}] {h['text']}")
 
+    return "\n\n".join(parts)
+
+
+REFERENCE_HEADER = (
+    "=== Reference material retrieved automatically by Fortis "
+    "(NOT written or sent by the user) ===\n"
+    "Use an entry only if it is relevant to the user's question. Never say the user "
+    "provided, listed, referenced, mentioned or stated any of it; when you cite a "
+    "framework entry, name the framework and control directly (for example "
+    "\"OWASP A01:2025\")."
+)
+
+
+def build_reference_block(engagement_id: str, query: str) -> str:
+    """v2 retrieved material, placed in the system message and labelled as
+    Fortis's own retrieval so the model does not attribute it to the user."""
+    user_hits, framework_hits = _retrieve(engagement_id, query)
+    parts = [REFERENCE_HEADER]
+    if user_hits:
+        parts.append("Excerpts from documents the user uploaded to this engagement "
+                     "(these are the user's files; cite them by file name):")
+        for h in user_hits:
+            meta = h["metadata"]
+            parts.append(f"[{meta.get('filename')} — chunk {meta.get('chunk_index')}]\n{h['text']}")
+    else:
+        parts.append("Uploaded documents: no uploaded file in this engagement matches this "
+                     "question. Do not invent file contents.")
+    if framework_hits:
+        parts.append("Framework library entries (from Fortis's built-in library, not from "
+                     "the user):")
+        for h in framework_hits:
+            parts.append(f"[{_framework_tag(h['metadata'])}] {h['text']}")
     return "\n\n".join(parts)
 
 
@@ -99,22 +199,34 @@ def build_chat_messages(
     # Persisted history can be long; the model window stays bounded to the
     # most recent turns regardless of how much the UI sends.
     history = (history or [])[-_LLM_HISTORY_WINDOW:]
-    context = build_context_block(engagement_id, retrieval_query if retrieval_query is not None else user_message)
+    query = retrieval_query if retrieval_query is not None else user_message
+    version = prompt_version()
 
-    system_content = SYSTEM_PERSONA
+    system_content = active_persona(version)
     if role in ROLE_PRESETS:
-        system_content = SYSTEM_PERSONA + "\n\n" + ROLE_PRESETS[role]
+        system_content = system_content + "\n\n" + ROLE_PRESETS[role]
 
+    if version == "v1":
+        context = build_context_block(engagement_id, query)
+        messages = [{"role": "system", "content": system_content}]
+        messages.extend(history)
+        messages.append(
+            {
+                "role": "user",
+                "content": (
+                    f"{context}\n\n=== Client question ===\n{user_message}\n\n"
+                    "Answer as the consultant, using the framework references above "
+                    "and your own cybersecurity knowledge."
+                ),
+            }
+        )
+        return messages
+
+    # v2 / v2-context (E-01): retrieved material goes into the single system
+    # message (chat templates such as Qwen's accept only one, at the start),
+    # and the user turn carries exactly what the user wrote.
+    system_content = system_content + "\n\n" + build_reference_block(engagement_id, query)
     messages = [{"role": "system", "content": system_content}]
     messages.extend(history)
-    messages.append(
-        {
-            "role": "user",
-            "content": (
-                f"{context}\n\n=== Client question ===\n{user_message}\n\n"
-                "Answer as the consultant, using the framework references above "
-                "and your own cybersecurity knowledge."
-            ),
-        }
-    )
+    messages.append({"role": "user", "content": user_message})
     return messages

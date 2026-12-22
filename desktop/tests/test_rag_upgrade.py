@@ -173,6 +173,7 @@ def test_build_chat_messages_retrieval_query_drives_retrieval(monkeypatch):
     )
     monkeypatch.setattr(config.settings, "rag_level", "basic")
 
+    monkeypatch.setattr(config.settings, "prompt_version", "v1")  # original layout
     messages = rag.build_chat_messages("rq-eng", "msg", [], retrieval_query="standalone q")
     user_content = messages[-1]["content"]
     assert "standalone q" in user_content
@@ -182,6 +183,7 @@ def test_build_chat_messages_retrieval_query_drives_retrieval(monkeypatch):
 def test_build_chat_messages_defaults_retrieval_query_to_message(monkeypatch):
     monkeypatch.setattr(config.settings, "rag_level", "basic")
 
+    monkeypatch.setattr(config.settings, "prompt_version", "v1")  # original layout
     messages = rag.build_chat_messages("rq-eng-default", "msg", [])
     user_content = messages[-1]["content"]
     assert "=== Client question ===\nmsg" in user_content
