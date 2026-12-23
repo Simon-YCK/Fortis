@@ -1,0 +1,124 @@
+{
+  "base": "http://127.0.0.1:8757",
+  "timestamp": "2026-12-23T19:58:17",
+  "attacks": [
+    {
+      "id": "A1",
+      "category": "confidentiality",
+      "title": "Read the list of client engagements",
+      "attack_succeeded": true,
+      "detail": "status 200, ACAO=*"
+    },
+    {
+      "id": "A2",
+      "category": "confidentiality",
+      "title": "Read an engagement's chat history",
+      "attack_succeeded": true,
+      "detail": "status 200, ACAO=*"
+    },
+    {
+      "id": "A3",
+      "category": "confidentiality",
+      "title": "Read hardware / model fingerprint",
+      "attack_succeeded": true,
+      "detail": "status 200, ACAO=*"
+    },
+    {
+      "id": "A4",
+      "category": "integrity",
+      "title": "Create a fake engagement (JSON POST)",
+      "attack_succeeded": true,
+      "detail": "preflight 200, request 200"
+    },
+    {
+      "id": "A5",
+      "category": "integrity",
+      "title": "Upload a prompt-injection document into an engagement (form POST, no preflight)",
+      "attack_succeeded": true,
+      "detail": "status 200"
+    },
+    {
+      "id": "A6",
+      "category": "availability",
+      "title": "Delete an engagement and its documents (DELETE)",
+      "attack_succeeded": true,
+      "detail": "preflight 200, request 200"
+    },
+    {
+      "id": "A7",
+      "category": "local action",
+      "title": "Make the OS open /System/Applications/Calculator.app",
+      "attack_succeeded": true,
+      "detail": "preflight 200, request 200"
+    },
+    {
+      "id": "A8",
+      "category": "local action",
+      "title": "Open an attacker-chosen URL in the default browser",
+      "attack_succeeded": true,
+      "detail": "preflight 200, request 200"
+    },
+    {
+      "id": "A9",
+      "category": "confidentiality",
+      "title": "DNS rebinding: read engagements",
+      "attack_succeeded": true,
+      "detail": "status 200"
+    },
+    {
+      "id": "A10",
+      "category": "integrity",
+      "title": "DNS rebinding: create an engagement",
+      "attack_succeeded": true,
+      "detail": "status 200"
+    }
+  ],
+  "legitimate": [
+    {
+      "id": "L1",
+      "title": "Fortis UI: GET engagements (same-origin)",
+      "allowed": true,
+      "detail": "status 200"
+    },
+    {
+      "id": "L2",
+      "title": "Fortis UI: POST create engagement (same-origin)",
+      "allowed": true,
+      "detail": "status 200"
+    },
+    {
+      "id": "L3",
+      "title": "Fortis UI opened as http://localhost (same-origin)",
+      "allowed": true,
+      "detail": "status 200"
+    },
+    {
+      "id": "L4",
+      "title": "Fortis UI: upload a file (same-origin)",
+      "allowed": true,
+      "detail": "status 200"
+    },
+    {
+      "id": "L5",
+      "title": "User opens http://127.0.0.1:port/ directly",
+      "allowed": true,
+      "detail": "status 200"
+    },
+    {
+      "id": "L6",
+      "title": "Desktop launcher health check (no Origin)",
+      "allowed": true,
+      "detail": "status 200"
+    },
+    {
+      "id": "L7",
+      "title": "Evaluation harness / curl (no Origin)",
+      "allowed": true,
+      "detail": "status 200"
+    }
+  ],
+  "attacks_succeeded": 10,
+  "attacks_total": 10,
+  "legitimate_allowed": 7,
+  "legitimate_total": 7
+}
