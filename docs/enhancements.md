@@ -9,6 +9,7 @@ the Stage 2 harness (`evaluation/`, 48 questions; see
 | ID | Enhancement | Table 9 category | Status |
 |----|-------------|------------------|--------|
 | E-01 | Prompt layout v2: retrieved context no longer presented as user input | Engineering (RAG quality) | **Done** |
+| E-02 | Local-origin guard: other web sites can no longer use the Fortis API | Security | **Done** |
 
 ---
 
@@ -147,3 +148,77 @@ Findings:
   of one or two questions (2–4 points) are within noise.
 - The harness detects misattribution by phrase patterns; a model could
   misattribute in wording the patterns miss. Check a sample by hand.
+
+---
+
+## E-02: Local-origin guard for the API
+
+**Date:** 2026-12-23
+**Files:** `core/security.py`, `core/main.py`, `server/app.py`,
+`tools/security/`, `desktop/tests/test_local_origin_guard.py`
+
+### Problem
+
+Fortis promises that client documents stay on the machine, but its API
+accepted requests from any web page (`allow_origins=["*"]`, no
+authentication; T-02 in the troubleshooting log). A site visited while
+Fortis was running could read engagements and chat history, delete
+engagements, plant a prompt-injection document that later reports would be
+based on, and launch a local app.
+
+**Threat model.** In scope: a malicious web page in the user's browser,
+including one using DNS rebinding (the attacker's domain is re-pointed at
+`127.0.0.1`). Out of scope: other programs running as the same user, which
+can already read Fortis's data files directly.
+
+### Design
+
+| Check on every request | Stops |
+|---|---|
+| `Host` must be `127.0.0.1`, `localhost` or `::1` | DNS rebinding |
+| `Origin`, if sent, must equal `http://<Host>` | Cross-origin reads, JSON/DELETE requests, form uploads |
+| `Sec-Fetch-Site`, if sent, must be `same-origin` or `none` | Cross-site requests without an `Origin` (images, scripts, links) |
+
+In addition, `/api/open-path` is confined to the reports folder, so that
+one missed check does not again mean launching any application.
+
+**Alternatives considered**
+
+| Option | Decision |
+|---|---|
+| Restrict CORS to the app's own origin | Rejected as the only fix: measured below, 3 of 10 attacks still succeed. CORS stops a page reading a response; it does not stop a form POST from being processed, and it is not consulted in DNS rebinding |
+| Per-launch secret token (the first idea in T-02) | Not needed for this threat model. It would also have to reach the browser fallback, headless mode, `curl` and the evaluation harness. It would be the next step if other local users or programs came into scope |
+| User login | Too heavy for a single-user desktop app |
+
+### Evaluation
+
+`tools/security/attack_suite.py` replays the requests a browser would send,
+including the CORS preflight, plus the traffic that must keep working.
+
+| Version | Attacks succeeded | Legitimate requests allowed |
+|---|---|---|
+| Original | 10/10 | 7/7 |
+| CORS allow-list only (ablation) | 3/10 | 7/7 |
+| **E-02 guard** | **0/10** | **7/7** |
+
+The three attacks that survive the CORS-only fix are the form upload (A5)
+and both DNS-rebinding attacks (A9, A10). The original and guarded versions
+were measured on the Mac; the ablation was run in a Linux test environment
+([raw results](evidence/T-02/ablation-cors-only-sandbox.json)).
+
+The suite simulates a browser, so the main attacks were also run from a real
+page (`tools/security/attacker.html`) in a real browser: 4/4 worked before
+and 4/4 were blocked after.
+
+### Limitations
+
+- DNS rebinding is tested by sending the forged `Host` header, not with a
+  live rebinding domain.
+- There is still no authentication: any local program can use the API.
+- Links from other web sites to `http://127.0.0.1:8757` are refused too;
+  the address has to be typed or bookmarked.
+- Serving over a LAN needs `FORTIS_ALLOWED_HOSTS` (see README), and would
+  then expose an unauthenticated API to that network.
+- The guard stops *other sites* planting a malicious document. It does not
+  help if the user uploads one themselves; prompt injection inside
+  documents is a separate problem.

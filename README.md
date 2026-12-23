@@ -99,6 +99,12 @@ real file into the reports folder and replies with a download link.
 python -m server.app --port 8757     # same UI at http://127.0.0.1:8757
 ```
 
+The API only answers requests addressed to `127.0.0.1` / `localhost`, and
+refuses requests made by other web sites (`core/security.py`). To serve it
+under another name, list it explicitly, e.g.
+`FORTIS_ALLOWED_HOSTS=192.168.1.20 python -m server.app --host 0.0.0.0`.
+There is no login, so only do this on a network you trust.
+
 ## What this is / isn't
 
 - IS: a document- and config-review advisor that maps findings to

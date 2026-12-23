@@ -10,7 +10,7 @@ entries are added at the bottom. Each entry links to the commit that fixes it.
 | ID | Title | Severity | Status |
 |----|-------|----------|--------|
 | T-01 | Setup aborts on a fresh clone: self-test depends on a downloaded model | Critical (blocks deployment) | **Fixed** |
-| T-02 | Local API has no auth and allows any CORS origin | High (security) | Open |
+| T-02 | Local API has no auth and allows any CORS origin | High (security) | **Fixed** (E-02) |
 | T-03 | Qwen3.5 GGUFs may not load with the prebuilt llama-cpp-python wheel | High (blocks inference) | **Verified OK** (macOS, 2B tier) |
 | T-04 | Stale / inconsistent docs and config | Low | Open |
 | T-05 | Thin MITRE ATT&CK seed corpus | Medium (answer quality) | Open, candidate enhancement |
@@ -185,17 +185,62 @@ Further: [no model present](evidence/T-01/01-before-no-model.png) ·
 
 ## T-02: Local API has no auth and allows any CORS origin
 
-**Status:** Open
+**Date found / fixed:** 2026-12-06 / 2026-12-23
+**Status:** Fixed. Design, alternatives and measurements are in
+[enhancements.md, E-02](enhancements.md).
 
-- `core/main.py` sets `CORSMiddleware(allow_origins=["*"])`; no route uses
-  authentication. The server listens on a fixed port (`127.0.0.1:8757`).
-- Verified: a request carrying `Origin: https://evil.example` to
-  `GET /engagements` returns `200` with `access-control-allow-origin: *`.
-- Impact: while Fortis is running, any web page open in the user's browser
-  can read engagements and chat history and call the upload, chat and report
-  endpoints, which is a confidentiality issue for client documents.
-- Fix direction: restrict CORS to the app's own origin and add a per-launch
-  token shared between the desktop shell and the API.
+### Symptom
+
+A request carrying `Origin: https://evil.example` to `GET /engagements`
+returned `200` with `access-control-allow-origin: *`. While Fortis was
+running, any web page open in the user's browser could use its API.
+
+### Reproduction
+
+With Fortis running:
+
+```bash
+.venv/bin/python tools/security/attack_suite.py        # 10 attacks + 7 legitimate requests
+cd tools/security && python3 -m http.server 9999 --bind 127.0.0.1
+# then open http://localhost:9999/attacker.html and click "Run all attacks"
+```
+
+On the original code 10/10 attacks succeeded on the Mac. From a normal web
+page (Safari) it was possible to list the engagements, plant a fake one,
+upload a prompt-injection document into it and launch Calculator.app.
+
+### Root cause
+
+1. `core/main.py` set `CORSMiddleware(allow_origins=["*"])`, and no route
+   checks who is calling. Binding to `127.0.0.1` keeps other *machines* out,
+   but not web pages running in a browser on the same machine.
+2. `POST /api/open-path` passed any existing path to the OS (`open` on
+   macOS), and opening an `.app` launches it. The UI never calls this route.
+
+### Fix
+
+- `core/security.py`: every request must have a loopback `Host`, a
+  same-origin `Origin` (if sent) and a same-origin `Sec-Fetch-Site` (if
+  sent). Otherwise it gets `403` before reaching a route.
+- `core/main.py`: the wildcard CORS middleware is removed. The UI is served
+  from the same origin as the API, so it needs no CORS.
+- `server/app.py`: `/api/open-path` only opens paths inside the reports folder.
+
+### Verification
+
+Attack suite after the fix: 0/10 attacks succeed, 7/7 legitimate requests
+still work. `test_local_origin_guard.py` adds 32 tests; 7 of them fail on
+the original code. Full suite: 338 passed.
+
+Evidence, before: [attack suite](evidence/T-02/T-02-01-attack-suite-before.png) ·
+[attacks from a web page](evidence/T-02/T-02-02-browser-attack-before.png) ·
+[planted engagement in Fortis](evidence/T-02/T-02-03-fortis-planted-engagement.png) ·
+[raw results](evidence/T-02/attack-before.json).
+After: [attack suite](evidence/T-02/T-02-04-attack-suite-after.png) ·
+[attacks from a web page](evidence/T-02/T-02-05-browser-attack-after.png) ·
+[raw results](evidence/T-02/attack-after.json)
+
+---
 
 ## T-03: Qwen3.5 GGUFs may not load with the prebuilt llama-cpp-python wheel
 
@@ -422,7 +467,7 @@ With a system proxy that does not exclude loopback, the app window's own
 traffic to `127.0.0.1` (documents, chats, reports) may also pass through
 the proxy app. Fortis says everything stays on the machine; users of a
 proxy/VPN app should add `127.0.0.1` and `localhost` to its bypass list.
-Tracked together with T-02.
+The T-02 fix does not change this.
 
 ---
 

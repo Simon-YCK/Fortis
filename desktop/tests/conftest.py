@@ -54,6 +54,10 @@ os.environ["DB_PATH"] = os.path.join(_tmp, "engagements.sqlite3")
 os.environ["CHROMA_PERSIST_DIR"] = os.path.join(_tmp, "chroma")
 os.environ["UPLOAD_DIR"] = os.path.join(_tmp, "uploads")
 os.environ["REPORT_DIR"] = os.path.join(_tmp, "reports")
+# Starlette's TestClient sends "Host: testserver". The T-02 guard
+# (core/security.py) only answers loopback hosts, so allow that one test
+# host name here; test_local_origin_guard.py uses real 127.0.0.1 hosts.
+os.environ["FORTIS_ALLOWED_HOSTS"] = "testserver"
 os.environ["OLLAMA_BASE_URL"] = "http://127.0.0.1:1"  # deliberately unreachable
 os.environ["HIERARCHICAL_THRESHOLD_TOKENS"] = "200"
 os.environ["MAP_BATCH_TOKENS"] = "80"

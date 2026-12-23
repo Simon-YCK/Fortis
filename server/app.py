@@ -174,11 +174,24 @@ async def open_external(req: OpenExternalRequest):
     return {"status": "opened", "url": url}
 
 
+def _inside_report_dir(path: str) -> bool:
+    root = os.path.realpath(settings.report_dir)
+    target = os.path.realpath(path)
+    try:
+        return os.path.commonpath([root, target]) == root
+    except ValueError:  # different drives on Windows
+        return False
+
+
 @api.post("/open-path")
 async def open_path(req: dict):
     path = req.get("path", "")
     if not path or not os.path.exists(path):
         raise HTTPException(404, "Path not found")
+    # T-02: this used to open ANY path (on macOS `open X.app` launches an app).
+    # Its only purpose is opening saved reports, so confine it to the report folder.
+    if not _inside_report_dir(path):
+        raise HTTPException(403, "Only files in the Fortis reports folder can be opened")
     try:
         if sys.platform == "win32":
             os.startfile(path)  # type: ignore[attr-defined]
