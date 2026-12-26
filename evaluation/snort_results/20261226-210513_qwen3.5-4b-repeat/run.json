@@ -1,0 +1,41 @@
+{
+  "label": "qwen3.5-4b-repeat",
+  "model": "Qwen3.5-4B-Q4_K_M.gguf",
+  "prompt_version": "v2",
+  "hardware": {
+    "vram_gb": 0.0,
+    "ram_gb": 18.0,
+    "has_nvidia": false,
+    "metal": true,
+    "gpu_mem_gb": 11.9,
+    "offload": "full",
+    "offload_layers": 999,
+    "backend_wheel": "metal",
+    "can_cuda": false
+  },
+  "n_tasks": 24,
+  "modes": [
+    "off",
+    "on"
+  ],
+  "started": "2026-12-26T21:05:13",
+  "loaded_model_after_run": "Qwen3.5-4B-Q4_K_M.gguf",
+  "warning": "selected Qwen3.5-2B-Q4_K_M.gguf but the engine had Qwen3.5-4B-Q4_K_M.gguf loaded",
+  "totals": {
+    "off": {
+      "valid": 3,
+      "n": 24,
+      "errors": 0,
+      "latency_median_s": 15.625
+    },
+    "on": {
+      "valid": 21,
+      "n": 24,
+      "errors": 0,
+      "latency_median_s": 3.285
+    }
+  },
+  "label_original": "qwen3.5-2b",
+  "model_selected": "Qwen3.5-2B-Q4_K_M.gguf",
+  "note": "Meant for 2B, but the engine still had 4B loaded for the whole run (T-10), so this is a second 4B run of the first version."
+}

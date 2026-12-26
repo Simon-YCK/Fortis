@@ -7,10 +7,11 @@ trusting it, Fortis:
 
 1. asks the model for a rule only, with a short syntax guide;
 2. checks the draft with a program (core/snort_rules.py) and compares it with
-   the facts stated in the request (ports, sid, hex bytes, quoted strings);
-3. sends concrete problems back to the model, at most MAX_ATTEMPTS drafts;
-4. answers with the best draft and states plainly whether it passed. A rule
-   that still has errors is labelled as not usable.
+   the facts stated in the request (core/snort_fix.py);
+3. repairs unambiguous mistakes itself, and sends the rest back to the model
+   with concrete reasons, at most MAX_ATTEMPTS drafts;
+4. answers with the best draft and states plainly whether it passed and what
+   was changed. A rule that still has errors is labelled as not usable.
 
 The "what it matches" text is produced from the parsed rule by a program, so
 it always describes the rule shown, not what the model meant to write.
@@ -19,7 +20,7 @@ import re
 from dataclasses import dataclass, field
 from typing import Dict, List, Optional
 
-from . import snort_rules, store, vectorstore
+from . import snort_fix, snort_rules, store, vectorstore
 from .config import settings
 from .snort_rules import RuleCheck, check_rule, extract_rules
 
@@ -113,25 +114,7 @@ def detect(message: str, history: Optional[List[Dict[str, str]]] = None) -> Opti
 
 # ---- does the rule contain what the request states? ------------------------------
 
-def _content_bytes(value: str) -> bytes:
-    q = re.match(r'!?\s*"((?:\\.|[^"\\])*)"', value or "")
-    if not q:
-        return b""
-    out, raw = b"", q.group(1)
-    for i, part in enumerate(raw.split("|")):
-        if i % 2:
-            digits = re.sub(r"\s", "", part)
-            out += bytes.fromhex(digits) if re.fullmatch(r"(?:[0-9a-fA-F]{2})*", digits) else b""
-        else:
-            out += re.sub(r"\\(.)", r"\1", part).encode("utf-8", "ignore")
-    return out
-
-
-def _payload_text(chk: RuleCheck) -> List[bytes]:
-    return [_content_bytes(v or "") for n, v in chk.options if n in ("content", "uricontent")]
-
-
-_HEX_RUN = re.compile(r"(?<![\w|])(?:0x)?([0-9a-fA-F]{2}(?:[ :]?(?:0x)?[0-9a-fA-F]{2}){1,})(?!\w)")
+_payload_text = snort_fix.payloads
 
 
 def request_facts(text: str) -> Dict[str, list]:
@@ -301,6 +284,7 @@ class Attempt:
     checks: List[RuleCheck]
     problems: List[str] = field(default_factory=list)      # must be fixed
     concerns: List[str] = field(default_factory=list)      # loads, but probably wrong
+    repairs: List[str] = field(default_factory=list)       # mistakes the program corrected itself
 
     @property
     def valid(self) -> bool:
@@ -312,7 +296,7 @@ class Attempt:
 
     def as_dict(self) -> Dict:
         return {"rules": [c.rule for c in self.checks], "valid": self.valid,
-                "problems": self.problems, "concerns": self.concerns, "reply": self.reply}
+                "problems": self.problems, "concerns": self.concerns, "repairs": self.repairs, "reply": self.reply}
 
 
 def _default_ids(rule: str, request: str, index: int, keep_sid: bool = False) -> str:
@@ -335,25 +319,45 @@ def _default_ids(rule: str, request: str, index: int, keep_sid: bool = False) ->
     return chk.rule
 
 
+def _spelled_out(request: str):
+    """Byte strings that the request states literally: [(bytes, message)]."""
+    facts = request_facts(request)
+    return [(h, f"The request gives the bytes {h.hex(' ')}, but no content contained them") for h in facts["hex"]] + \
+           [(q.encode(), f'The request asks for "{q}", but no content looked for all of it') for q in facts["quoted"]
+            if not re.search(r"[*?\\]", q)]
+
+
 def evaluate(reply: str, request: str, original: Optional[List[RuleCheck]] = None, users_rule: bool = False) -> Attempt:
-    checks = []
-    for i, raw in enumerate(extract_rules(reply)[:5]):
+    att = Attempt(reply=reply, checks=[])
+    keep = users_rule or bool(original)
+    raw_rules = extract_rules(reply)[:5]
+    for i, raw in enumerate(raw_rules):
         as_written = check_rule(raw)
-        fixed = check_rule(_default_ids(raw, request, i, keep_sid=users_rule or bool(original)))
-        fixed.fixes = list(as_written.fixes)
-        if as_written.get("sid") is None and fixed.get("sid"):
-            fixed.fixes.append(f"added the missing sid:{fixed.get('sid')}")
-        checks.append(fixed)
-    att = Attempt(reply=reply, checks=checks)
-    if not checks:
+        # A user's own rule is only touched when Snort would refuse it.
+        may_repair = not users_rule or not as_written.valid
+        text, notes = snort_fix.repair_text(as_written.rule) if may_repair else (as_written.rule, [])
+        chk = check_rule(_default_ids(text, request, i, keep_sid=keep))
+        chk.fixes = list(as_written.fixes)
+        if as_written.get("sid") is None and chk.get("sid"):
+            chk.fixes.append(f"added the missing sid:{chk.get('sid')}")
+        att.repairs += notes
+        if may_repair:
+            # With several rules, each may cover a different part of the request.
+            exact = _spelled_out(request) if len(raw_rules) == 1 else []
+            chk, done, still = snort_fix.repair(chk, request if len(raw_rules) == 1 else "", exact, general_only=users_rule or bool(original) or len(raw_rules) > 1)
+            att.repairs += done
+            att.concerns += [m for m in still if not any(m[:25] in str(e) for e in chk.errors)]
+        att.checks.append(chk)
+    if not att.checks:
         att.problems.append("The reply contains no Snort rule")
         return att
-    for c in checks:
+    for c in att.checks:
         att.problems += [str(e) for e in c.errors]
         att.concerns += [str(w) for w in c.warnings] + pitfalls(c)
-    att.concerns += missing_facts(request, checks)
+    att.concerns += [m for m in missing_facts(request, att.checks) if m not in att.concerns]
+    att.concerns = list(dict.fromkeys(att.concerns))
     if original:
-        att.concerns += _lost(original, checks)
+        att.concerns += _lost(original, att.checks)
     return att
 
 
@@ -421,6 +425,8 @@ async def run(engagement_id: str, message: str, history=None, mode: str = "write
             # Concerns are a hint, not a failure: worth one more try, not two.
             if last.valid and (not last.concerns or mode == "check" or len(attempts) > 1):
                 break
+            if len(attempts) > 1 and [c.rule for c in last.checks] == [c.rule for c in attempts[-2].checks]:
+                break     # the model repeated itself; asking again will not help
             messages.append({"role": "assistant", "content": "```snort\n" + ("\n".join(c.rule for c in last.checks) or "(no rule)") + "\n```"})
             messages.append({"role": "user", "content": _feedback(last)})
         original = attempts[0].checks if mode == "check" else None
@@ -441,15 +447,14 @@ def render(best: Attempt, attempts: List[Attempt], mode: str) -> str:
     n = attempts.index(best) + 1
     out = []
     if best.valid:
-        if mode == "check" and n == 1:
+        if mode == "check" and n == 1 and not best.repairs:
             tidy = sorted({f for c in best.checks for f in c.fixes})
             out.append("**Checked: this is valid Snort 2.9 syntax"
                        + (f" after a clean-up** ({'; '.join(tidy)})." if tidy else ".**"))
-        elif n == 1:
+        elif n == 1 and not best.repairs:
             out.append("**Snort rule** (checked: valid Snort 2.9 syntax)")
         else:
-            out.append(f"**Snort rule** (checked: valid Snort 2.9 syntax after {n - 1} automatic "
-                       f"correction{'s' if n > 2 else ''})")
+            out.append("**Snort rule** (checked: valid Snort 2.9 syntax, after corrections)")
     else:
         out.append(f"**⚠️ Do not use this rule yet.** It still has errors after {len(attempts)} drafts, so Snort "
                    "would refuse to load it.")
@@ -463,10 +468,10 @@ def render(best: Attempt, attempts: List[Attempt], mode: str) -> str:
         out.append("**What it matches** (read from the rule itself)\n" + "\n".join(lines))
     if best.concerns:
         out.append("**Check these points**\n" + "\n".join(f"- {c}" for c in best.concerns))
-    fixed = [p for a in attempts[:n - 1] for p in a.problems + a.concerns]
+    fixed = [p for a in attempts[:n - 1] for p in a.problems + a.concerns] + best.repairs
     fixed = [p for i, p in enumerate(fixed) if p not in fixed[:i] and p not in best.problems + best.concerns]
     if fixed and best.valid:
-        out.append(("**Problems found and corrected**\n" if mode == "check" else "**Corrected from earlier drafts**\n")
+        out.append(("**Problems found and corrected**\n" if mode == "check" else "**Corrected in the model's draft**\n")
                    + "\n".join(f"- {p}" for p in fixed[:6]))
     if best.valid:
         out.append("The check covers syntax, not detection quality. Before deploying, load it with "

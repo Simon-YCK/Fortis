@@ -187,7 +187,8 @@ def normalise(text: str) -> Tuple[str, List[str]]:
 # alert tcp ...") only a header with an arrow counts.
 _RULE_START = re.compile(
     r"(?im)(?:^[ \t>*`\-]*(?:\d+[.)]\s+)?`?|(?<=[\s:`])(?=\w+\s+(?:tcp|udp|icmp|ip|http|https|dns|ssh|ftp|smtp|tls|ssl)\s+\S+\s+\S+\s+(?:->|<>|<-)))"
-    r"((?:%s)\s+(?:[A-Za-z][\w-]*)\s+\S+)" % "|".join(ACTIONS))
+    r"((?:%s)\s+\S+\s+\S+)" % "|".join(ACTIONS))
+_RULE_SIGN = re.compile(r"\s(?:->|<>|<-|=>)\s|\(.*?\b(?:msg|sid|content|flags|flow)\s*:", re.DOTALL)
 
 
 def _rule_end(text: str, start: int) -> int:
@@ -227,9 +228,9 @@ def extract_rules(text: str) -> List[str]:
         start = m.start(1)
         end = _rule_end(text, start)
         candidate = text[start:end].strip().strip("`")
-        # Needs an option block or an arrow, so prose such as
-        # "alert the security team" is not taken for a rule.
-        if "(" in candidate or "->" in candidate or "<>" in candidate:
+        # Needs a direction arrow or rule options, so prose such as
+        # "alert the security team (on call)" is not taken for a rule.
+        if _RULE_SIGN.search(candidate.translate(_QUOTES).replace("\u2192", "->")):
             rules.append(candidate)
         pos = max(end, m.end())
 

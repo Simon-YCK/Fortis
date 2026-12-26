@@ -1,0 +1,38 @@
+{
+  "label": "qwen3.5-4b",
+  "model": "Qwen3.5-4B-Q4_K_M.gguf",
+  "prompt_version": "v2",
+  "hardware": {
+    "vram_gb": 0.0,
+    "ram_gb": 18.0,
+    "has_nvidia": false,
+    "metal": true,
+    "gpu_mem_gb": 11.9,
+    "offload": "unknown",
+    "offload_layers": null,
+    "backend_wheel": "metal",
+    "can_cuda": false
+  },
+  "n_tasks": 24,
+  "modes": [
+    "off",
+    "on"
+  ],
+  "started": "2026-12-26T20:55:36",
+  "loaded_model_after_run": "Qwen3.5-4B-Q4_K_M.gguf",
+  "totals": {
+    "off": {
+      "valid": 4,
+      "n": 24,
+      "errors": 0,
+      "latency_median_s": 12.345
+    },
+    "on": {
+      "valid": 21,
+      "n": 24,
+      "errors": 0,
+      "latency_median_s": 3.15
+    }
+  },
+  "note": "First version of the assistant (commit 4903b51), before request checks and automatic repairs. This run was used to improve it."
+}

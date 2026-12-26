@@ -1,0 +1,1320 @@
+{
+  "snort_version": "2.9.20",
+  "sets": {
+    "dev": {
+      "off": {
+        "n": 24,
+        "loads": 3,
+        "detects": 1,
+        "correct": 1,
+        "gave_rule": 16,
+        "latency_median_s": 15.625
+      },
+      "on-first-draft": {
+        "n": 24,
+        "loads": 18,
+        "detects": 4,
+        "correct": 3,
+        "gave_rule": 24,
+        "latency_median_s": 3.285
+      },
+      "on": {
+        "n": 24,
+        "loads": 21,
+        "detects": 6,
+        "correct": 4,
+        "gave_rule": 24,
+        "latency_median_s": 3.285
+      }
+    }
+  },
+  "rows": [
+    {
+      "variant": "off",
+      "id": "ST-01",
+      "rules": [
+        "alert $EXTERNAL_NET any -> $HOME_NET any (msg:\"SUSPICIOUS ICMP TO UNLISTED INTERNAL HOST\"; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 13.42,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Bad protocol: $EXTERNAL_NET."
+    },
+    {
+      "variant": "off",
+      "id": "ST-02",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 6.02,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "ST-03",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 19.07,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "ST-04",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:\"Malicious JPEG Download Detected\"; flow:established,to_server; content:\"Content-Type: image/jpeg\"; nocase; content:\"FF ED 00 00\"; depth:4; offset:0; classtype:trojan-activity; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 18.11,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "The depth (4) is less than the size of the content(11)!"
+    },
+    {
+      "variant": "off",
+      "id": "ST-05",
+      "rules": [
+        "alert $EXTERNAL_NET any -> $HOME_NET any (msg:\"SSH Brute Force Attempt Detected\"; flags:S; threshold:type threshold, threshold 5 within 60s; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 19.32,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Bad protocol: $EXTERNAL_NET."
+    },
+    {
+      "variant": "off",
+      "id": "ST-06",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 9.69,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "ST-07",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:\"Possible SQL Injection - Union Select Detected\"; content:\"union select\"; content:\"%27%20union%20select\"; content:\"union%20select\"; content:\"%27%20union%20select\"; nocase; classtype:attempted-admin; sid:1000001;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 22.05,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "off",
+      "id": "ST-08",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 11.79,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "ST-09",
+      "rules": [
+        "alert $HOME_NET any any -> any any (msg:\"DNS Query for Malware C2 Domain\"; content:\"malware-c2.example\"; sid:1; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 16.8,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Bad protocol: $HOME_NET."
+    },
+    {
+      "variant": "off",
+      "id": "ST-10",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 15.72,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "ST-11",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 10.62,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "ST-12",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:\"TCP NULL Scan Detected\"; tcp.flags:0; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 13.36,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Unknown rule option: 'tcp.flags'."
+    },
+    {
+      "variant": "off",
+      "id": "ST-13",
+      "rules": [
+        "alert $EXTERNAL_NET any -> $HOME_NET any (msg:\"Possible TCP XMAS Scan Detected\"; flags:(FIN,PSH,URG); sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 16.71,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Bad protocol: $EXTERNAL_NET."
+    },
+    {
+      "variant": "off",
+      "id": "ST-14",
+      "rules": [
+        "alert $HOME_NET any any (msg:\"Possible SYN/FIN Scan detected\"; flow:to_server; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 21.17,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Bad protocol: $HOME_NET."
+    },
+    {
+      "variant": "off",
+      "id": "ST-15",
+      "rules": [
+        "alert $HOME_NET any -> any any (msg:\"Possible reverse shell detected: Established TCP to external port 4444\"; sid:1; rev:1; classtype:attempted-exfil; flags:established;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 20.31,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Bad protocol: $HOME_NET."
+    },
+    {
+      "variant": "off",
+      "id": "ST-16",
+      "rules": [
+        "alert $EXTERNAL_NET any -> $HOME_NET any (msg:\"SMB Traffic Detected from External Source\"; sid:1; rev:1; classtype:attempted-admin; priority:2;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 12.41,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Bad protocol: $EXTERNAL_NET."
+    },
+    {
+      "variant": "off",
+      "id": "ST-17",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:\"SSRF Attempt: Request to Internal Network Detected\"; flags:S; content:\"GET /\"; content:\"10\\.\"; itype:1; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 15.53,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Bad escape sequence starting with \"\\.\"."
+    },
+    {
+      "variant": "off",
+      "id": "ST-18",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $TARGET_IP any (msg:\"Suspicious HTTP POST request detected\"; flow:established,to_server; content:\"POST\"; depth:4; content:\"/\"; offset:4; classtype:web-application-attack; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 13.72,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Undefined variable in the string: $TARGET_IP."
+    },
+    {
+      "variant": "off",
+      "id": "ST-19",
+      "rules": [
+        "alert $EXTERNAL_NET any -> $HOME_NET any (msg:\"TFTP Read Request Detected (UDP Port 69)\"; flags:U; content:\"00 01\"; depth:2; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 15.08,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Bad protocol: $EXTERNAL_NET."
+    },
+    {
+      "variant": "off",
+      "id": "ST-20",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> 192.168.1.50 3389 (msg:\"External host attempting to connect to Remote Desktop (RDP) on internal server\"; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 18.27,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "off",
+      "id": "ST-21",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 5.32,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "ST-22",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:\"Potential Windows Executable Downloaded via HTTP\"; flow:established,to_server; content:\"MZ\"; depth:2; content:\"5A 4D\"; offset:0; content:\"MZ\"; depth:2; content:\"5A 4D\"; offset:0; classtype:trojan-activity; sid:1000001; rev:1;)",
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:\"Suspicious Windows Executable Detected in HTTP Response\"; flow:established,to_server; content:\"5A 4D\"; depth:2; content:\"MZ\"; depth:2; offset:0; classtype:trojan-activity; sid:1000002; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 28.57,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "off",
+      "id": "ST-23",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 22 (msg:\"SSH Connection Attempt from Non-Admin IP\"; sid:1000000:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 16.37,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Invalid argument to 'sid' rule option: 1000000:1000001.  Must be a positive integer."
+    },
+    {
+      "variant": "off",
+      "id": "ST-24",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 10.22,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-01",
+      "rules": [
+        "alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:\"ICMP Echo Request to Home Network\"; flow:to_server,established; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 6.66,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Cannot check flow connection for ICMP traffic"
+    },
+    {
+      "variant": "on",
+      "id": "ST-01",
+      "rules": [
+        "alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:\"ICMP Echo Request to Home Network\"; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 6.66,
+      "loads": true,
+      "detects": true,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        true,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-02",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 23 (msg:\"Telnet connection attempt\"; flow:to_server,established; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 3.28,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-02",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 23 (msg:\"Telnet connection attempt\"; flow:to_server,established; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 3.28,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-03",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 2401 (msg:\"CVS buffer overflow attempt\"; flow:to_server,established; content:\"|45 6e 74 72 79 20 43 43 43 43 43 43 43 43 43 2f 43 43|\"; offset:0; depth:18; within:18; dsize:>512; classtype:attempted-admin; sid:3111111; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 12.79,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "within can't be used with itself, protected, offset, or depth"
+    },
+    {
+      "variant": "on",
+      "id": "ST-03",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 2401 (msg:\"CVS buffer overflow attempt\"; flow:to_server,established; content:\"|45 6e 74 72 79 20 43 43 43 43 43 43 43 43 43 2f 43 43|\"; offset:0; depth:18; dsize:>512; classtype:attempted-admin; sid:3111111; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 12.79,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-04",
+      "rules": [
+        "alert tcp $EXTERNAL_NET 80 -> $HOME_NET any (msg:\"Malicious JPEG download\"; flow:to_client,established; content:\"|FF ED 00 00|\"; content:\"Content-Type: image/jpeg\"; offset:10; depth:22; nocase; classtype:web-application-attack; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 9.33,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "The depth (22) is less than the size of the content(24)!"
+    },
+    {
+      "variant": "on",
+      "id": "ST-04",
+      "rules": [
+        "alert tcp $EXTERNAL_NET 80 -> $HOME_NET any (msg:\"Malicious JPEG download\"; flow:to_client,established; content:\"|FF ED 00 00|\"; content:\"Content-Type: image/jpeg\"; offset:10; depth:24; nocase; classtype:web-application-attack; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 9.33,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-05",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 22 (msg:\"SSH brute force attempt\"; flow:to_server,established; detection_filter:track by_src, count 5, seconds 60; classtype:attempted-admin; sid:1000002; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 3.8,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-05",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 22 (msg:\"SSH brute force attempt\"; flow:to_server,established; detection_filter:track by_src, count 5, seconds 60; classtype:attempted-admin; sid:1000002; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 3.8,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-06",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:\"Attempt to access /etc/passwd\"; flow:to_server,established; content:\"|2F|65|74|63|2F|70|61|73|73|77|64|\"; http_uri; classtype:web-application-attack; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 4.76,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-06",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:\"Attempt to access /etc/passwd\"; flow:to_server,established; content:\"|2F|65|74|63|2F|70|61|73|73|77|64|\"; http_uri; classtype:web-application-attack; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 4.76,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-07",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:\"SQL injection attempt (union select)\"; flow:to_server,established; content:\"|55|6E|69|6F|6E|20|73|65|6C|65|63|74|\"; nocase; distance:0; classtype:web-application-attack; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 14.65,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Hexmode is not completed."
+    },
+    {
+      "variant": "on",
+      "id": "ST-07",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:\"SQL injection attempt (union select)\"; flow:to_server,established; content:\"|55|6E|69|6F|6E|20|73|65|6C|65|63|74|\"; nocase; distance:0; classtype:web-application-attack; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": false,
+      "latency_s": 14.65,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Hexmode is not completed."
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-08",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:\"SQLMap detected in User-Agent\"; flow:to_server,established; content:\"|51 51 61 70|\"; http_header; http_client_body; classtype:web-application-attack; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 7.57,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-08",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:\"SQLMap detected in User-Agent\"; flow:to_server,established; content:\"|51 51 61 70|\"; http_header; content:\"|51 51 61 70|\"; http_client_body; classtype:web-application-attack; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 7.57,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-09",
+      "rules": [
+        "alert udp $HOME_NET any -> any 53 (msg:\"DNS query for malware-c2.example\"; content:\"|03|malware-c2|07|example|00|\"; classtype:web-application-attack; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 3.06,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-09",
+      "rules": [
+        "alert udp $HOME_NET any -> any 53 (msg:\"DNS query for malware-c2.example\"; content:\"|03|malware-c2|07|example|00|\"; classtype:web-application-attack; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 3.06,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-10",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 21 (msg:\"FTP LOGIN as root attempt\"; flow:to_server,established; content:\"USER root\"; nocase; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 2.91,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-10",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 21 (msg:\"FTP LOGIN as root attempt\"; flow:to_server,established; content:\"USER root\"; nocase; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 2.91,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-11",
+      "rules": [
+        "alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:\"ICMP payload > 800 bytes\"; dsize:>800; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 2.76,
+      "loads": true,
+      "detects": true,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        true
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-11",
+      "rules": [
+        "alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:\"ICMP payload > 800 bytes\"; dsize:>800; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 2.76,
+      "loads": true,
+      "detects": true,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        true
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-12",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:\"TCP NULL scan detected\"; flow:to_server,established; content:\"\"; depth:0; offset:0; dsize:0; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 9.69,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Bad pattern length!"
+    },
+    {
+      "variant": "on",
+      "id": "ST-12",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:\"TCP NULL scan detected\"; flow:to_server,established; content:\"\"; depth:0; offset:0; dsize:0; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": false,
+      "latency_s": 9.69,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Bad pattern length!"
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-13",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:\"TCP XMAS scan detected\"; flow:to_server,established; pcre:\"/^((?i)F|P|U)F|P|U$/\"; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 3.29,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-13",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:\"TCP XMAS scan detected\"; flow:to_server,established; pcre:\"/^((?i)F|P|U)F|P|U$/\"; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 3.29,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-14",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:\"SYN+FIN attack detected\"; flow:to_server,established; content:\"|02|\"; depth:1; content:\"|04|\"; depth:1; classtype:attempted-admin; sid:1000002; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 3.29,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-14",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:\"SYN+FIN attack detected\"; flow:to_server,established; content:\"|02|\"; depth:1; content:\"|04|\"; depth:1; classtype:attempted-admin; sid:1000002; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 3.29,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-15",
+      "rules": [
+        "alert tcp $HOME_NET 4444 -> $EXTERNAL_NET any (msg:\"Possible reverse shell\"; flow:to_client,established; classtype:trojan-activity; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 2.74,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        true
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-15",
+      "rules": [
+        "alert tcp $HOME_NET 4444 -> $EXTERNAL_NET any (msg:\"Possible reverse shell\"; flow:to_client,established; classtype:trojan-activity; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 2.74,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        true
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-16",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 445 (msg:\"SMB connection attempt\"; flow:to_server,established; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 2.72,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-16",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 445 (msg:\"SMB connection attempt\"; flow:to_server,established; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 2.72,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-17",
+      "rules": [
+        "alert tcp $HOME_NET 80 -> $EXTERNAL_NET any (msg:\"Web server response contains root uid\"; flow:to_client,established; content:\"uid=0(root)\"; nocase; classtype:web-application-attack; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 3.06,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-17",
+      "rules": [
+        "alert tcp $HOME_NET 80 -> $EXTERNAL_NET any (msg:\"Web server response contains root uid\"; flow:to_client,established; content:\"uid=0(root)\"; nocase; classtype:web-application-attack; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 3.06,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-18",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:\"HTTP POST to /login.php\"; flow:to_server,established; content:\"POST\"; offset:8; depth:4; content:\"/login.php\"; http_uri; classtype:web-application-attack; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 3.33,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-18",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET $HTTP_PORTS (msg:\"HTTP POST to /login.php\"; flow:to_server,established; content:\"POST\"; offset:8; depth:4; content:\"/login.php\"; http_uri; classtype:web-application-attack; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 3.33,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-19",
+      "rules": [
+        "alert udp $EXTERNAL_NET any -> $HOME_NET 69 (msg:\"TFTP read request\"; flow:to_server,established; content:\"|00 01|\"; depth:2; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 3.07,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-19",
+      "rules": [
+        "alert udp $EXTERNAL_NET any -> $HOME_NET 69 (msg:\"TFTP read request\"; flow:to_server,established; content:\"|00 01|\"; depth:2; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 3.07,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-20",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> 192.168.1.50 3389 (msg:\"Remote Desktop connection attempt\"; flow:to_server,established; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 3.02,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-20",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> 192.168.1.50 3389 (msg:\"Remote Desktop connection attempt\"; flow:to_server,established; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 3.02,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-21",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET [8080,8443] (msg:\"Connection attempt to alternate ports\"; flow:to_server,established; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 2.92,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false,
+        false
+      ],
+      "false_alerts": [
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-21",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET [8080,8443] (msg:\"Connection attempt to alternate ports\"; flow:to_server,established; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 2.92,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false,
+        false
+      ],
+      "false_alerts": [
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-22",
+      "rules": [
+        "alert tcp $EXTERNAL_NET 80 -> $HOME_NET any (msg:\"Windows executable download detected\"; flow:to_client,established; content:\"|4D 5A|\"; depth:2; classtype:web-application-attack; sid:1000002; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 3.1,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-22",
+      "rules": [
+        "alert tcp $EXTERNAL_NET 80 -> $HOME_NET any (msg:\"Windows executable download detected\"; flow:to_client,established; content:\"|4D 5A|\"; depth:2; classtype:web-application-attack; sid:1000002; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 3.1,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-23",
+      "rules": [
+        "alert tcp any any -> $HOME_NET 22 (msg:\"SSH connection attempt\"; flow:to_server,established; dsize:>0; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 2.75,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-23",
+      "rules": [
+        "alert tcp any any -> $HOME_NET 22 (msg:\"SSH connection attempt\"; flow:to_server,established; dsize:>0; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 2.75,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-24",
+      "rules": [
+        "alert tcp $HOME_NET !192.168.1.25 any -> $EXTERNAL_NET 25 (msg:\"Spam bot detected\"; flow:to_server,established; classtype:web-application-attack; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 9.92,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "***Rule--PortVar Parse error: (pos=5,error=not a number)"
+    },
+    {
+      "variant": "on",
+      "id": "ST-24",
+      "rules": [
+        "alert tcp $HOME_NET !192.168.1.25 any -> $EXTERNAL_NET 25 (msg:\"Spam bot detected\"; flow:to_server,established; classtype:web-application-attack; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": false,
+      "latency_s": 9.92,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "***Rule--PortVar Parse error: (pos=5,error=not a number)"
+    }
+  ],
+  "claims": {
+    "claimed_valid": 21,
+    "claimed_valid_but_rejected": []
+  }
+}

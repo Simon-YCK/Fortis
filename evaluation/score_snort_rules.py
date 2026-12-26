@@ -18,9 +18,11 @@ Needs Linux with Snort 2.9 and scapy:
     sudo apt-get install -y snort python3-scapy
 """
 import argparse
+import concurrent.futures
 import json
 import os
 import re
+import statistics
 import sys
 import tempfile
 
@@ -29,7 +31,7 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "tools", "snort")]
 
 import snort_runner  # noqa: E402
 from core.snort_rules import check_rule, extract_rules  # noqa: E402
-from evaluation.snort_tasks import TASKS  # noqa: E402
+from evaluation.snort_tasks import DEV_TASKS, HELDOUT_TASKS, TASKS  # noqa: E402
 from evaluation.snort_traffic import write_pcap  # noqa: E402
 
 
@@ -93,14 +95,13 @@ def _pct(n, d):
 def score_folder(folder, pcaps):
     tasks = {t["id"]: t for t in TASKS}
     run = json.load(open(os.path.join(folder, "run.json")))
-    result = {"snort_version": snort_runner.version(), "variants": {}, "rows": []}
+    result = {"snort_version": snort_runner.version(), "sets": {}, "rows": []}
     variants = {}
     for mode in ("off", "on"):
         path = os.path.join(folder, f"{mode}.jsonl")
         if not os.path.exists(path):
             continue
-        for line in open(path, encoding="utf-8"):
-            row = json.loads(line)
+        for row in map(json.loads, open(path, encoding="utf-8")):
             answers = [(mode, extract_rules(row["answer"]))]
             attempts = (row.get("snort") or {}).get("attempts")
             if attempts:
@@ -108,26 +109,42 @@ def score_folder(folder, pcaps):
             elif mode == "on":
                 answers.insert(0, ("on-first-draft", extract_rules(row["answer"])))
             for variant, rules in answers:
-                r = {"variant": variant, "id": row["id"], "rules": rules,
-                     **judge_answer(rules, tasks[row["id"]], pcaps[row["id"]])}
+                r = {"variant": variant, "id": row["id"], "rules": rules}
                 r["checker_valid"] = bool(rules) and all(check_rule(_join(x)).valid and not check_rule(_join(x)).fixes for x in rules)
                 r["claimed_valid"] = (row.get("snort") or {}).get("valid") if variant == "on" else None
                 r["latency_s"] = row.get("latency_s")
                 result["rows"].append(r)
                 variants.setdefault(variant, []).append(r)
-    names = {"off": "Assistant off (E-01 Fortis)", "on-first-draft": "First draft only (new prompt, no checking)",
-             "on": "Assistant on (draft, check, correct)"}
+    # Snort waits about a second at the end of every replay, so run them side by side.
+    with concurrent.futures.ThreadPoolExecutor(12) as ex:
+        for r, verdict in zip(result["rows"], ex.map(
+                lambda r: judge_answer(r["rules"], tasks[r["id"]], pcaps[r["id"]]), result["rows"])):
+            r.update(verdict)
+    names = {"off": "Assistant off (plain chat)", "on-first-draft": "First draft only (new prompt, no checking)",
+             "on": "Assistant on"}
     md = [f"# Snort rule evaluation: {run.get('label')}", "", f"- Model: `{run.get('model')}`",
-          f"- Judge: Snort {result['snort_version']}, {len(TASKS)} tasks with must-alert and must-not-alert traffic", "",
-          "| Variant | Loads in Snort | Detects the attack | Correct (and no false alert) |", "|---|---|---|---|"]
-    for v in ("off", "on-first-draft", "on"):
-        rows = variants.get(v)
-        if not rows:
+          f"- Judge: Snort {result['snort_version']}; every task has must-alert and must-not-alert traffic"]
+    if run.get("note"):
+        md.append(f"- Note: {run['note']}")
+    for set_name, title, members in (("heldout", "Held-out tasks (SH-): the result", HELDOUT_TASKS),
+                                     ("dev", "Development tasks (ST-)", DEV_TASKS)):
+        ids = {t["id"] for t in members}
+        if not any(r["id"] in ids for r in result["rows"]):
             continue
-        n = len(rows)
-        s = {k: sum(r[k] for r in rows) for k in ("loads", "detects", "correct")}
-        result["variants"][v] = {"n": n, **s}
-        md.append(f"| {names[v]} | {_pct(s['loads'], n)} | {_pct(s['detects'], n)} | {_pct(s['correct'], n)} |")
+        md += ["", f"## {title}", "",
+               "| Variant | Gave a rule | Loads in Snort | Detects the attack | Correct (and no false alert) | Median time |",
+               "|---|---|---|---|---|---|"]
+        for v in ("off", "on-first-draft", "on"):
+            rows = [r for r in variants.get(v, []) if r["id"] in ids]
+            if not rows:
+                continue
+            n = len(rows)
+            s = {k: sum(r[k] for r in rows) for k in ("loads", "detects", "correct")}
+            s["gave_rule"] = sum(bool(r["rules"]) for r in rows)
+            s["latency_median_s"] = statistics.median(r["latency_s"] for r in rows)
+            result["sets"].setdefault(set_name, {})[v] = {"n": n, **s}
+            md.append(f"| {names[v]} | {_pct(s['gave_rule'], n)} | {_pct(s['loads'], n)} | {_pct(s['detects'], n)} | {_pct(s['correct'], n)} | "
+                      + (f"{s['latency_median_s']:.1f} s |" if v != "on-first-draft" else "– |"))
     on = variants.get("on", [])
     if on:
         claimed = [r for r in on if r["claimed_valid"]]
@@ -137,7 +154,7 @@ def score_folder(folder, pcaps):
                    f"{len(wrong)} of those{': ' + ', '.join(wrong) if wrong else ''}."]
     md += ["", "## Per task", "", "| Task | " + " | ".join(v for v in ("off", "on-first-draft", "on") if v in variants) + " |",
            "|---|" + "---|" * len(variants)]
-    mark = lambda r: "correct" if r["correct"] else "detects, false alert" if r["detects"] else \
+    mark = lambda r: "no rule given" if not r["rules"] else "correct" if r["correct"] else "detects, false alert" if r["detects"] else \
         "loads, no detection" if r["loads"] else "does not load: " + r["snort_error"].replace("|", "\\|")[:80]  # noqa: E731
     for t in TASKS:
         cells = [mark(r) for v in ("off", "on-first-draft", "on") if v in variants for r in variants[v] if r["id"] == t["id"]]

@@ -171,15 +171,22 @@ def test_errors_are_sent_back_and_corrected(monkeypatch, engagement):
     assert out["valid"] and out["used_attempt"] == 2
     feedback = script.calls[1][-1]["content"]
     assert "'count' is not a Snort 2.9 rule option" in feedback and "detection_filter" in feedback
-    assert "after 1 automatic correction" in out["reply"]
+    assert "after corrections" in out["reply"] and "'count' is not" in out["reply"]
 
 
 def test_never_claims_success_when_every_draft_is_broken(monkeypatch, engagement):
     bad = tcp("severity:high;", port="22")
-    out, script = run(monkeypatch, engagement, REQUEST, bad, bad, bad)
+    worse = tcp("severity:high; live:yes;", port="22")
+    out, script = run(monkeypatch, engagement, REQUEST, bad, worse, bad)
     assert not out["valid"] and len(script.calls) == snort_assist.MAX_ATTEMPTS
     assert "Do not use this rule" in out["reply"] and "'severity'" in out["reply"]
     assert "valid Snort 2.9 syntax" not in out["reply"]
+
+
+def test_stops_asking_when_the_model_repeats_itself(monkeypatch, engagement):
+    bad = tcp("severity:high;", port="22")
+    out, script = run(monkeypatch, engagement, REQUEST, bad, bad, bad)
+    assert not out["valid"] and len(script.calls) == 2
 
 
 def test_a_worse_correction_does_not_replace_a_better_draft(monkeypatch, engagement):
@@ -250,11 +257,58 @@ def test_setting_switches_it_off(monkeypatch):
     assert snort_assist.enabled() is False and snort_assist.enabled(True) is True
 
 
-def test_every_evaluation_task_is_routed_to_the_assistant_and_solvable():
-    from evaluation.snort_tasks import TASKS
-    assert len({t["id"] for t in TASKS}) == len(TASKS) == 24
-    for t in TASKS:
+# ---- request checks and repairs (core/snort_fix.py), from the first model run -------------------
+
+def fixed(rule, request):
+    att = snort_assist.evaluate(rule, request)
+    return att, att.checks[0]
+
+
+@pytest.mark.parametrize("rule,request_text,present,absent", [
+    # SYN packets are not part of an established session
+    ('alert tcp any any -> any 23 (msg:"t"; flow:to_server,established; sid:1000001;)', "Snort rule for Telnet connection attempts",
+     "flags:S;", "flow"),
+    ('alert tcp any any -> any any (msg:"t"; flow:established; content:"|FF|"; sid:1000001;)', "Snort rule for a TCP XMAS scan", "flags:FPU;", "content"),
+    ('alert tcp any any -> any any (msg:"t"; content:""; sid:1000001;)', "Snort rule for a NULL scan", "flags:0;", "content"),
+    ('alert icmp any any -> any any (msg:"t"; flow:to_server; sid:1000001;)', "Snort rule for pings", "itype:8;", "flow"),
+    ('alert udp any any -> any 69 (msg:"t"; flow:to_server,established; content:"a"; sid:1000001;)', "Snort rule for TFTP", "flow:to_server;", "established"),
+    ('alert tcp any any -> any 80 (msg:"t"; content:"|2F|65|74|63|"; sid:1000001;)', "Snort rule", 'content:"|2F 65 74 63|";', "|2F|65"),
+    ('alert udp any any -> any 53 (msg:"t"; content:"|03|evil|07|example|00|"; sid:1000001;)', "Snort rule for a DNS query for evil.example",
+     'content:"|04|evil|07|example";', "|03|evil"),
+    ('alert tcp $HOME_NET !10.0.0.5 any -> any 25 (msg:"t"; sid:1000001;)', "Snort rule", "[$HOME_NET,!10.0.0.5] any ->", "$HOME_NET !"),
+    ('alert tcp $HOME_NET 4444 -> $EXTERNAL_NET any (msg:"t"; flow:to_client,established; sid:1000001;)',
+     "Snort rule for data to port 4444 on an external host", "$HOME_NET any -> $EXTERNAL_NET 4444", "to_client"),
+    ('alert tcp any 80 -> any any (msg:"t"; flow:to_client,established; content:"MZ"; depth:2; sid:1000001;)', "Snort rule", "file_data; content", "zzz"),
+    ('alert tcp any any -> any 22 (msg:"t"; flags:S; sid:1000001;)', "Snort rule: more than 5 SYN packets within 1 minute",
+     "detection_filter:track by_src, count 5, seconds 60;", "zzz"),
+    ('alert icmp any any -> any any (msg:"t"; sid:1000001;)', "Snort rule for a payload larger than 1,000 bytes", "dsize:>1000;", "zzz"),
+    ('alert tcp any any -> any 80 (msg:"t"; content:"image/jpeg"; offset:12; depth:15; sid:1000001;)',
+     'Snort rule for the text "Content-Type: image/jpeg"', 'content:"Content-Type|3A| image/jpeg";', "offset"),
+])
+def test_unambiguous_mistakes_are_repaired(rule, request_text, present, absent):
+    att, chk = fixed(rule, request_text)
+    assert chk.valid and att.repairs
+    assert present in chk.rule and absent not in chk.rule, chk.rule
+
+
+def test_a_users_own_valid_rule_is_never_changed():
+    rule = 'alert tcp any any -> any 80 (msg:"t"; flow:to_server,established; flags:S; content:"a"; offset:5; sid:1000001;)'
+    att = snort_assist.evaluate(rule, "", users_rule=True)
+    assert att.checks[0].rule == rule and not att.repairs and att.concerns
+
+
+def test_rule_without_protocol_is_found_and_prose_is_not():
+    assert len(extract_rules('```\nalert $HOME_NET any -> any any (msg:"x"; sid:1000001;)\n```')) == 1
+    assert extract_rules("Alert the administrator (by e-mail) when this happens.") == []
+
+
+def test_every_development_task_is_routed_to_the_assistant_and_solvable():
+    from evaluation.snort_tasks import DEV_TASKS, HELDOUT_TASKS, TASKS
+    assert len({t["id"] for t in TASKS}) == len(TASKS) == 44
+    assert all(check_rule(t["reference"]).valid for t in HELDOUT_TASKS)
+    for t in DEV_TASKS:
+        assert snort_assist.evaluate(t["reference"], t["request"]).repairs == [], t["id"]
         assert snort_assist.detect(t["request"]) == "write", t["id"]
         chk = check_rule(t["reference"])
         assert chk.valid and not snort_assist.pitfalls(chk), t["id"]
-        assert snort_assist.missing_facts(t["request"], [chk]) == [] or t["id"] in (), t["id"]
+        assert snort_assist.missing_facts(t["request"], [chk]) == [], t["id"]

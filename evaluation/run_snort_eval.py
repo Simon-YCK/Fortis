@@ -23,7 +23,7 @@ import urllib.error
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from core.snort_rules import check_rule, extract_rules  # noqa: E402
-from evaluation.run_eval import FortisClient, _slug  # noqa: E402
+from evaluation.run_eval import FortisClient, _slug, wrong_model  # noqa: E402
 from evaluation.snort_tasks import TASKS  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -83,6 +83,11 @@ def run(args):
                 why = error or ("" if row["checker_valid"] else next((str(e) for c in checks for e in c.errors), "no rule in the answer"))
                 print(f"[{i:>2}/{len(tasks)}] {'valid  ' if row['checker_valid'] else 'INVALID'} {t['id']} "
                       f"{row['latency_s']:>6.1f}s{f' {drafts} draft(s)' if drafts else ''}  {why[:90]}", flush=True)
+                if i == 1 and mode == args.modes[0]:
+                    other = wrong_model(client, model)
+                    if other:
+                        sys.exit(f"STOPPED: {model} is selected, but {other} answered. Quit Fortis (Cmd+Q), start it "
+                                 f"again and re-run. Delete the unfinished folder {folder}.")
         totals[mode] = {"valid": sum(r["checker_valid"] for r in rows), "n": len(rows),
                         "errors": sum(bool(r["error"]) for r in rows),
                         "latency_median_s": statistics.median(r["latency_s"] for r in rows)}

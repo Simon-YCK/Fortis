@@ -17,14 +17,19 @@ def _packets(t):
         return [eth / IP(src=t["src"], dst=t["dst"]) / TCP(sport=40000 + i, dport=t["dport"], flags=t["flags"], seq=1000 + i)
                 for i in range(t["n"])]
     if kind == "icmp":
-        return [eth / IP(src=t["src"], dst=t["dst"]) / ICMP(type=t["type"]) / Raw(b"a" * t["size"])]
+        return [eth / IP(src=t["src"], dst=t["dst"]) / ICMP(type=t["type"], seq=i) / Raw(b"a" * t["size"])
+                for i in range(t.get("n", 1))]
     if kind == "udp":
         return [eth / IP(src=t["src"], dst=t["dst"]) / UDP(sport=40000, dport=t["dport"]) / Raw(t["data"])]
     if kind == "dns":
         return [eth / IP(src=t["src"], dst=t["dst"]) / UDP(sport=40000, dport=53) / DNS(rd=1, qd=DNSQR(qname=t["name"]))]
     assert kind == "tcp_session", kind
-    c2s = lambda **k: Ether(src=_A, dst=_B) / IP(src=t["client"], dst=t["server"]) / TCP(sport=40000, dport=t["port"], **k)  # noqa: E731
-    s2c = lambda **k: Ether(src=_B, dst=_A) / IP(src=t["server"], dst=t["client"]) / TCP(sport=t["port"], dport=40000, **k)  # noqa: E731
+    return [p for i in range(t.get("n", 1)) for p in _session(t, 40000 + i)]
+
+
+def _session(t, port):
+    c2s = lambda **k: Ether(src=_A, dst=_B) / IP(src=t["client"], dst=t["server"]) / TCP(sport=port, dport=t["port"], **k)  # noqa: E731
+    s2c = lambda **k: Ether(src=_B, dst=_A) / IP(src=t["server"], dst=t["client"]) / TCP(sport=t["port"], dport=port, **k)  # noqa: E731
     c, s = 1001, 5001
     out = [c2s(flags="S", seq=1000), s2c(flags="SA", seq=5000, ack=c), c2s(flags="A", seq=c, ack=s)]
     if t["request"]:

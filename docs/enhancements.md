@@ -105,9 +105,14 @@ every run: see `evaluation/README.md`).
 | Baseline | 4B | v1 | 81% | 42% | 46% | 42% | 91% | 45% | 28.8 s |
 | Ablation | 4B | v2-context | 83% | 81% | 4% | 0% | 100% | 42% | 19.9 s |
 | **E-01** | 4B | **v2** | **81%** | **81%** | **2%** | **0%** | **100%** | **8%** | **5.8 s** |
-| Baseline | 2B | v1 | 79% | 40% | 46% | 40% | 82% | 52% | 25.9 s |
+| Baseline (**unreliable**) | "2B" | v1 | 79% | 40% | 46% | 40% | 82% | 52% | 25.9 s |
 | **E-01** | 2B | **v2** | 75% | **75%** | **2%** | **0%** | **100%** | **22%** | **3.2 s** |
 | Repeat | 2B | v2 | 75% | 75% | 2% | 0% | 100% | 22% | 2.8 s |
+
+**Correction (2026-12-26):** the 2B baseline row was almost certainly
+answered by 4B because of a model-switching fault (T-10 in the
+troubleshooting log). It is being repeated; the 2B before/after comparison
+below should not be used until then. The 4B rows are not affected.
 
 Two runs were set aside: one served by a stale pre-E-01 process
 (`evaluation/results/_excluded/`), and one meant for 4B that ran on 2B,
@@ -229,7 +234,8 @@ and 4/4 were blocked after.
 ## E-03: Snort rule assistant (draft, check, correct)
 
 **Date:** 2026-12-26
-**Files:** `core/snort_rules.py` (checker), `core/snort_assist.py` (loop),
+**Files:** `core/snort_rules.py` (checker), `core/snort_fix.py` (request
+checks and repairs), `core/snort_assist.py` (loop),
 `core/routers/chat.py`, `tools/snort/`, `evaluation/snort_tasks.py`,
 `evaluation/run_snort_eval.py`, `evaluation/score_snort_rules.py`,
 `desktop/tests/test_snort_assistant.py`
@@ -248,15 +254,20 @@ Whether a rule is well formed can be decided by a program, so Fortis no
 longer relies on the model for that:
 
 1. **Draft.** A request for a Snort rule goes to a short, rule-only prompt.
-2. **Check.** `core/snort_rules.py` parses the draft as Snort 2.9 does and
-   lists what Snort would refuse, each with a hint. Rules that load but
-   cannot match are flagged too (for example `flags:S` with
-   `flow:established`, or a DNS name written with dots), as are ports, sids,
-   hex bytes and quoted strings from the request that the rule lacks.
-3. **Correct.** The problems go back to the model, for at most three drafts.
-4. **Answer honestly.** The best draft is shown with its status. If it still
-   has errors, the answer says not to use it and lists them. The "What it
-   matches" text is produced from the parsed rule, not by the model.
+2. **Check the syntax.** `core/snort_rules.py` parses the draft as Snort 2.9
+   does and lists what Snort would refuse, each with a hint.
+3. **Check against the request.** `core/snort_fix.py` compares the rule with
+   facts stated in the request: ports, sid, bytes, quoted text, TCP flags,
+   payload size, rates, DNS names, ICMP type. It also knows a few
+   combinations that load but never match, such as `flags:S` with
+   `flow:established`.
+4. **Repair or ask again.** Unambiguous mistakes are repaired by the program.
+   Anything else goes back to the model with the reason, for at most three
+   drafts.
+5. **Answer honestly.** The best draft is shown with its status and with
+   everything that was changed. If it still has errors, the answer says not
+   to use it. The "What it matches" text is produced from the parsed rule,
+   not by the model.
 
 Pasting a rule with "check this rule" runs the same checker without the
 model, unless the rule needs correcting.
@@ -293,23 +304,64 @@ are replaced, which Fortis now does automatically.
 
 ### Evaluation method
 
-24 rule-writing requests (`evaluation/snort_tasks.py`), two of them from the
+Rule-writing requests (`evaluation/snort_tasks.py`), two of them from the
 module lab. Each has synthetic traffic that the rule must alert on and
-similar traffic that it must not. All 24 reference rules pass, so every task
+similar traffic that it must not. All 44 reference rules pass, so every task
 can be solved. A real Snort, not Fortis's own checker, is the judge:
 
 - **loads:** Snort accepts the rule;
 - **detects:** it also alerts on the attack traffic;
 - **correct:** it also stays silent on the similar harmless traffic.
 
-The tasks, checker and prompts were fixed before any model output was seen.
+The tasks come in two sets. The 24 development tasks were fixed before the
+first run (commit 4903b51). The assistant was then improved by studying
+those answers, so a later score on them proves little. 20 **held-out** tasks
+were written after the assistant was frozen, and before any model had
+answered them; they give the result.
 
-### Results
+### First version: valid is not the same as correct
+
+First run, 24 tasks, Qwen3.5 4B, judged by Snort 2.9.20:
+
+| Variant | Gave a rule | Loads | Detects | Correct |
+|---|---|---|---|---|
+| Assistant off | 58% | 17% | 8% | 4% |
+| First draft only | 100% | 71% | 21% | 21% |
+| Assistant, first version | 100% | 88% | 33% | **29%** |
+
+- Snort accepted all 21 rules that Fortis had labelled valid, so the syntax
+  check did its job. But only 7 of the 24 rules were correct. Judged by
+  Fortis's own checker alone, this version would have looked like a success.
+- With the assistant off, the model declined 10 of 24 requests for reasons
+  that do not hold ("I do not have the specific IP addresses"). Much of the
+  first gain came from the rule-only prompt, not from the checking.
+- Most rules that loaded but missed the attack shared a few causes: requiring
+  an established session for SYN packets (7 tasks), hex bytes written so that
+  half of them are read as text, and stated conditions left out.
+- Told about an error, the model often repeated the same draft three times.
+
+This led to step 3 and to repairs by the program in step 4. Applied to the
+same saved drafts, the new version gets 24 of 24 correct (22 of 24 on a
+second run of the same model). These are the answers it was built from, so
+this is a check of the repairs, not a result.
+
+To see whether the repairs damage good rules, they were applied to 4,056
+valid rules shipped with Snort: 8 were changed, all of them rules whose flow
+direction contradicts their ports.
+
+Two tasks were corrected after the first run: ST-20 and ST-24 say "connects
+to", but their traffic was a lone SYN packet, which was stricter than the
+wording. They now use a complete session.
+
+### Results on the held-out tasks
 
 Pending: Qwen3.5 4B and 2B, assistant off and on.
 
 ### Limitations
 
+- The same person wrote the tasks and the request checks, so the held-out
+  tasks may still resemble what the checks expect. Requests are in clear
+  English and state the needed facts.
 - The checker covers syntax and a few known pitfalls. A rule can pass and
   still be too broad, too narrow or easy to evade, so the answer tells the
   user to test it on a capture.
