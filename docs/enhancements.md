@@ -10,6 +10,7 @@ the Stage 2 harness (`evaluation/`, 48 questions; see
 |----|-------------|------------------|--------|
 | E-01 | Prompt layout v2: retrieved context no longer presented as user input | Engineering (RAG quality) | **Done** |
 | E-02 | Local-origin guard: other web sites can no longer use the Fortis API | Security | **Done** |
+| E-03 | Snort rule assistant: rules are checked and corrected before they are shown | Innovation | Built; model evaluation pending |
 
 ---
 
@@ -222,3 +223,98 @@ and 4/4 were blocked after.
 - The guard stops *other sites* planting a malicious document. It does not
   help if the user uploads one themselves; prompt injection inside
   documents is a separate problem.
+
+---
+
+## E-03: Snort rule assistant (draft, check, correct)
+
+**Date:** 2026-12-26
+**Files:** `core/snort_rules.py` (checker), `core/snort_assist.py` (loop),
+`core/routers/chat.py`, `tools/snort/`, `evaluation/snort_tasks.py`,
+`evaluation/run_snort_eval.py`, `evaluation/score_snort_rules.py`,
+`desktop/tests/test_snort_assistant.py`
+
+### Problem
+
+After E-01, the main remaining errors on Snort questions were invented
+options and wrong option meanings, and no prompt change removed them. For an
+analyst this is worse than no answer: a rule with one invented option stops
+Snort from starting, and a rule that loads but never matches gives a false
+sense of coverage.
+
+### Design
+
+Whether a rule is well formed can be decided by a program, so Fortis no
+longer relies on the model for that:
+
+1. **Draft.** A request for a Snort rule goes to a short, rule-only prompt.
+2. **Check.** `core/snort_rules.py` parses the draft as Snort 2.9 does and
+   lists what Snort would refuse, each with a hint. Rules that load but
+   cannot match are flagged too (for example `flags:S` with
+   `flow:established`, or a DNS name written with dots), as are ports, sids,
+   hex bytes and quoted strings from the request that the rule lacks.
+3. **Correct.** The problems go back to the model, for at most three drafts.
+4. **Answer honestly.** The best draft is shown with its status. If it still
+   has errors, the answer says not to use it and lists them. The "What it
+   matches" text is produced from the parsed rule, not by the model.
+
+Pasting a rule with "check this rule" runs the same checker without the
+model, unless the rule needs correcting.
+
+**Alternatives considered**
+
+| Option | Decision |
+|---|---|
+| Put more Snort syntax into the prompt | Kept as step 1, but not sufficient alone; measured separately as "first draft only" |
+| Call a real Snort to validate | Most accurate, but Snort 2.9 would have to be installed on every analyst's laptop. Used instead as the independent judge in the evaluation |
+| Grammar-constrained decoding | Guarantees the shape of the output, but not semantic limits such as `depth` shorter than its `content`, and gives no reasons to the user |
+| Fine-tune the model | Needs a large labelled rule set and GPU time; the result still needs checking |
+
+### Is the checker right?
+
+The checker was compared with a real Snort 2.9.20
+(`tools/snort/compare_with_snort.py`). It was developed on one half of the
+rules shipped with Snort's Ubuntu package, then measured on the other half.
+
+| Held-out rules | Agreement | False alarms | Missed errors |
+|---|---|---|---|
+| 2,040 real rules | 100% | 0 of 2,022 | 0 of 18 |
+| 3,180 edited rules, most of them broken by the edit | 99.97% | 0 of 857 | 1 of 2,323 |
+
+([raw results](evidence/E-03/checker-vs-snort-heldout.json)). The edits
+were of 53 kinds, and the same kinds were used on the development half, so this shows that the checker carries over to other rules, not to
+kinds of mistake that nobody thought of.
+
+The comparison also corrected assumptions made while writing the checker:
+Snort accepts a missing final `;` and curly quotes in `msg`, but refuses a
+space inside `[80, 443]` and curly quotes in `content`. The CVS rule in the
+lab answer sheet, pasted from the PDF, is therefore refused until its quotes
+are replaced, which Fortis now does automatically.
+
+### Evaluation method
+
+24 rule-writing requests (`evaluation/snort_tasks.py`), two of them from the
+module lab. Each has synthetic traffic that the rule must alert on and
+similar traffic that it must not. All 24 reference rules pass, so every task
+can be solved. A real Snort, not Fortis's own checker, is the judge:
+
+- **loads:** Snort accepts the rule;
+- **detects:** it also alerts on the attack traffic;
+- **correct:** it also stays silent on the similar harmless traffic.
+
+The tasks, checker and prompts were fixed before any model output was seen.
+
+### Results
+
+Pending: Qwen3.5 4B and 2B, assistant off and on.
+
+### Limitations
+
+- The checker covers syntax and a few known pitfalls. A rule can pass and
+  still be too broad, too narrow or easy to evade, so the answer tells the
+  user to test it on a capture.
+- Snort 2.9 only. Snort 3 and Suricata use different syntax.
+- Options that belong to optional preprocessors (`ssl_state`, `sip_method`,
+  `dce_iface` and similar) are accepted without checking their values.
+- The assistant also answers question RULE-04 of the Stage 2 set. Use
+  `FORTIS_SNORT_ASSISTANT=off` when repeating E-01 runs.

@@ -93,6 +93,14 @@ transcript for the active engagement; uploaded documents and reports are
 kept. Asking for a report in chat ("generate a pdf report") generates the
 real file into the reports folder and replies with a download link.
 
+## Snort rule assistant
+
+Ask in chat, e.g. "Write a Snort rule that alerts on Telnet connection
+attempts to the home network". Fortis checks the model's rule against Snort
+2.9 syntax, has the model correct it if needed, and says so when a rule is
+still not usable. To check a rule you already have, paste it after "Check
+this rule:". Set `FORTIS_SNORT_ASSISTANT=off` to disable it.
+
 ## Headless / server mode
 
 ```bash

@@ -68,6 +68,7 @@ async def model_status():
         "load_error": engine.llama_engine._STATE["error"],
         "warning": warning,
         "prompt_version": rag.prompt_version(),
+        "snort_assistant": settings.snort_assistant,
         # File actually loaded in the engine (None until the first chat).
         "loaded_model": os.path.basename(engine.llama_engine._STATE.get("path") or "") or None,
     }

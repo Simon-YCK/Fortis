@@ -89,6 +89,9 @@ class Settings:
     # retrieved material moved out of the user turn) or "v1" (original).
     # Kept switchable so evaluation runs can compare them (E-01).
     prompt_version: str = os.getenv("FORTIS_PROMPT_VERSION", "v2")
+    # Snort rule assistant (core/snort_assist.py, E-03): check and correct
+    # generated rules before showing them. "off" restores plain chat.
+    snort_assistant: bool = os.getenv("FORTIS_SNORT_ASSISTANT", "on").strip().lower() not in ("0", "off", "false", "no")
 
     # ---- Embeddings ----
     embedding_model: str = os.getenv("EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5")

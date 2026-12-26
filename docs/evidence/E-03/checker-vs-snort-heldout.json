@@ -1,0 +1,32 @@
+{
+  "snort_version": "2.9.20",
+  "split": "heldout",
+  "seed": 3010,
+  "community": {
+    "rules": 2040,
+    "snort_accepts": 2022,
+    "snort_rejects": 18,
+    "agree": 2040,
+    "false_alarms": 0,
+    "missed_errors": 0,
+    "disagreements": []
+  },
+  "mutated": {
+    "rules": 3180,
+    "snort_accepts": 857,
+    "snort_rejects": 2323,
+    "agree": 3179,
+    "false_alarms": 0,
+    "missed_errors": 1,
+    "disagreements": [
+      {
+        "kind": "drop_semicolon",
+        "rule": "alert tcp $EXTERNAL_NET any -> $HOME_NET 548 (msg:\"EXPLOIT AFP FPLoginExt username buffer overflow attempt\"; flow:to_server,established; content:\"|00 02|\"; depth:2; content:\"?\"; within:1; distance:14; content:\"cleartxt passwrd\"; nocase; byte_jump:2,1,relative; byte_jump:2,1,relative isdataat:2,relative; reference:bugtraq,10271; reference:cve,2004-0430; reference:url,www.atstake.com/research/advisories/2004/a050304-1.txt; classtype:attempted-admin; sid:2545; rev:4;)",
+        "snort_loads": false,
+        "snort_error": "unknown modifier \"relative isdataat:2\"",
+        "checker_valid": true,
+        "checker_errors": []
+      }
+    ]
+  }
+}

@@ -195,6 +195,7 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
 ::-webkit-scrollbar { width: 10px; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
+  pre code.language-snort { white-space: pre-wrap; overflow-wrap: anywhere; }  /* rules are one long line */
 </style>
 </head>
 <body>
@@ -229,6 +230,7 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
       <div class="suggestions">
         <button data-q="What are the OWASP Top 10 risks I should check first in a new web application?">Explain the OWASP Top 10 for a new web app</button>
         <button data-q="Compare NIST CSF 2.0 functions with CIS Controls v8.1 in a table.">NIST CSF vs CIS Controls (table)</button>
+        <button data-q="Write a Snort rule that alerts when the same external host sends more than 5 SSH connection attempts to port 22 on the home network within 60 seconds.">Write a checked Snort rule (SSH brute force)</button>
         <button data-q="Upload a config file, then ask me to review it. Tip: use the attach button.">Attach a config or policy file, then ask for review</button>
       </div>
       <p class="hint">Create an engagement in the sidebar first — documents and reports are scoped to it.</p>
@@ -502,6 +504,7 @@ function restoreEmptyState() {
       <div class="suggestions">
         <button data-q="What are the OWASP Top 10 risks I should check first in a new web application?">Explain the OWASP Top 10 for a new web app</button>
         <button data-q="Compare NIST CSF 2.0 functions with CIS Controls v8.1 in a table.">NIST CSF vs CIS Controls (table)</button>
+        <button data-q="Write a Snort rule that alerts when the same external host sends more than 5 SSH connection attempts to port 22 on the home network within 60 seconds.">Write a checked Snort rule (SSH brute force)</button>
         <button data-q="Upload a config file, then ask me to review it. Tip: use the attach button.">Attach a config or policy file, then ask for review</button>
       </div>
       <p class="hint">Create an engagement in the sidebar first — documents and reports are scoped to it.</p>

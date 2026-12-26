@@ -198,3 +198,21 @@ depth") that scores as correct because it names both keywords; the
 
 Excluded: `results/_excluded/20261222-171302_qwen3.5-4b-metal-v2` (see
 above).
+
+## Snort rule generation (E-03)
+
+A separate evaluation for generated Snort rules: 24 requests in
+`snort_tasks.py`, each with synthetic attack traffic and similar harmless
+traffic.
+
+```bash
+# 1. On the machine that runs Fortis (no Snort needed); both modes in one run:
+.venv/bin/python -m evaluation.run_snort_eval --label qwen3.5-4b --expect-model 4B
+
+# 2. On Linux with a real Snort 2.9 (sudo apt-get install -y snort python3-scapy):
+python3 evaluation/score_snort_rules.py --self-test            # reference rules: 24/24
+python3 evaluation/score_snort_rules.py evaluation/snort_results/<folder>
+```
+
+Step 2 writes `summary.md` and `snort_scores.json` into the results folder.
+Method and results are in `docs/enhancements.md`, E-03.

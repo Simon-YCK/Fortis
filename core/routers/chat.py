@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
-from .. import rag, store
+from .. import rag, snort_assist, store
 from .. import report_intent as ri
 from ..config import settings
 from ..condense import condense_query
@@ -21,6 +21,8 @@ class ChatRequest(BaseModel):
     message: str
     history: Optional[List[Dict[str, str]]] = None
     role: Optional[str] = None
+    # Per-request override of FORTIS_SNORT_ASSISTANT, used by the evaluation.
+    snort_assistant: Optional[bool] = None
 
 
 def _require_engagement(engagement_id: str) -> None:
@@ -55,6 +57,19 @@ async def run_structured_turn(engagement_id: str, message: str, history, intent:
     return reply
 
 
+async def _snort_turn(req: ChatRequest) -> Optional[dict]:
+    """Snort rule requests go through draft, check and correct (E-03).
+    Returns None when the message is not one, or no model is loaded."""
+    if not snort_assist.enabled(req.snort_assistant) or ri.is_stub_backend():
+        return None
+    mode = snort_assist.detect(req.message, req.history)
+    if not mode:
+        return None
+    result = await snort_assist.run(req.engagement_id, req.message, req.history, mode)
+    await _persist_turn(req.engagement_id, req.message, result["reply"])
+    return result
+
+
 @router.post("")
 async def chat_endpoint(req: ChatRequest):
     _require_engagement(req.engagement_id)
@@ -62,6 +77,11 @@ async def chat_endpoint(req: ChatRequest):
     if req.history:
         for entry in req.history:
             entry["content"] = store.clean(entry.get("content", ""))
+    # Before report detection: "write a Snort rule for PDF downloads" contains
+    # "write" and "pdf", which would otherwise start a PDF export.
+    snort = await _snort_turn(req)
+    if snort:
+        return {"reply": snort["reply"], "snort": {k: v for k, v in snort.items() if k != "reply"}}
     fmt = ri.detect_report_request(req.message)
     if fmt:
         if ri.is_stub_backend():
@@ -94,6 +114,11 @@ async def chat_stream_endpoint(req: ChatRequest):
     if req.history:
         for entry in req.history:
             entry["content"] = store.clean(entry.get("content", ""))
+    snort = await _snort_turn(req)
+    if snort:
+        async def snort_generator():
+            yield snort["reply"]
+        return StreamingResponse(snort_generator(), media_type="text/plain")
     fmt = ri.detect_report_request(req.message)
     if fmt:
         if ri.is_stub_backend():
