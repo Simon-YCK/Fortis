@@ -136,7 +136,7 @@ Superseded by "All runs (current rules)" below.
 | Model | Correct | Strict pass | Hallucination | Misattribution | Format followed | Declined | Unprompted disclaimer | Median latency |
 |---|---|---|---|---|---|---|---|---|
 | Qwen3.5 4B Q4_K_M | 77% | 29% | 56% | 52% | 91% | 100% | 45% | 28.8 s |
-| Qwen3.5 2B Q4_K_M | 75% | 35% | 52% | 48% | 82% | 100% | 52% | 25.9 s |
+| "2B" (in fact 4B, see "Correction" below) | 75% | 35% | 52% | 48% | 82% | 100% | 52% | 25.9 s |
 
 Main finding: content is usually right (75–77%), but about half of all
 answers present Fortis's retrieved framework text as something the user
@@ -192,19 +192,20 @@ depth") that scores as correct because it names both keywords; the
 | 2026-12-21 baseline | 4B | v1 | 81% | 42% | 46% | 42% | 91% | 45% | 28.8 s |
 | 2026-12-22 ablation | 4B | v2-context | 83% | 81% | 4% | 0% | 100% | 42% | 19.9 s |
 | 2026-12-22 E-01 | 4B | v2 | 81% | 81% | 2% | 0% | 100% | 8% | 5.8 s |
-| 2026-12-21 baseline (**unreliable**, see below) | "2B" | v1 | 79% | 40% | 46% | 40% | 82% | 52% | 25.9 s |
+| 2026-12-26 baseline (repeated) | 2B | v1 | 62% | 23% | 38% | 38% | 36% | 50% | 12.5 s |
 | 2026-12-22 E-01 | 2B | v2 | 75% | 75% | 2% | 0% | 100% | 22% | 3.2 s |
 | 2026-12-22 repeat | 2B | v2 | 75% | 75% | 2% | 0% | 100% | 22% | 2.8 s |
 
 Excluded: `results/_excluded/20261222-171302_qwen3.5-4b-metal-v2` (see
 above).
 
-**Correction (2026-12-26).** The 2026-12-21 run labelled 2B was almost
-certainly answered by 4B: it generated 135 characters/s, like 4B (129),
-while confirmed 2B runs reach 222 and 258. The cause is a model-switching
-fault in Fortis (T-10 in `docs/troubleshooting-log.md`), now fixed. The run
-is being repeated on a confirmed 2B; until then, do not use it as the 2B
-baseline.
+**Correction (2026-12-26).** The 2B baseline of 2026-12-21 was answered by
+4B: it generated 135 characters/s, like 4B (129), while confirmed 2B runs
+reach 222 to 266. The cause was a model-switching fault in Fortis (T-10 in
+`docs/troubleshooting-log.md`), now fixed. The baseline was repeated on a
+confirmed 2B and the old run moved to `results/_excluded/`. The real 2B
+baseline is weaker (62% correct instead of 79%, 23% strict pass instead of
+40%). Earlier commits still show the old numbers.
 
 ## Snort rule generation (E-03)
 

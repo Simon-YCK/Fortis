@@ -772,8 +772,14 @@ suite: 434 passed.
   direction) had already been relabelled as a 2B repeat.
 - The 2026-12-21 **2B baseline with prompt v1** ran at 135 characters/s,
   like 4B (129) and unlike 2B, so it was almost certainly answered by 4B. It
-  predates the check of the loaded model. It is marked as unreliable and is
-  being repeated.
+  predates the check of the loaded model. The repeat on a confirmed 2B ran at
+  266 characters/s and scored lower (62% correct, not 79%), so the E-01
+  tables were corrected.
+
+On the Mac after the fix, 2B was picked while 4B was loaded, without a
+restart, and 2B answered the whole run (`loaded_model_after_run` in
+`evaluation/snort_results/20261226-221028_qwen3.5-2b-v2/run.json`; 196
+characters/s, against 130 for 4B on the same tasks).
 
 Evidence: [2B selected, 4B answered](evidence/T-10/T-10-01-2b-selected-4b-answered.png)
 
