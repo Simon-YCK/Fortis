@@ -1,0 +1,37 @@
+{
+  "label": "qwen3.5-4b-v2",
+  "model": "Qwen3.5-4B-Q4_K_M.gguf",
+  "prompt_version": "v2",
+  "hardware": {
+    "vram_gb": 0.0,
+    "ram_gb": 18.0,
+    "has_nvidia": false,
+    "metal": true,
+    "gpu_mem_gb": 11.9,
+    "offload": "unknown",
+    "offload_layers": null,
+    "backend_wheel": "metal",
+    "can_cuda": false
+  },
+  "n_tasks": 44,
+  "modes": [
+    "off",
+    "on"
+  ],
+  "started": "2026-12-26T21:42:25",
+  "loaded_model_after_run": "Qwen3.5-4B-Q4_K_M.gguf",
+  "totals": {
+    "off": {
+      "valid": 6,
+      "n": 44,
+      "errors": 1,
+      "latency_median_s": 10.85
+    },
+    "on": {
+      "valid": 42,
+      "n": 44,
+      "errors": 0,
+      "latency_median_s": 3.15
+    }
+  }
+}

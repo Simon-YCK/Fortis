@@ -10,7 +10,7 @@ the Stage 2 harness (`evaluation/`, 48 questions; see
 |----|-------------|------------------|--------|
 | E-01 | Prompt layout v2: retrieved context no longer presented as user input | Engineering (RAG quality) | **Done** |
 | E-02 | Local-origin guard: other web sites can no longer use the Fortis API | Security | **Done** |
-| E-03 | Snort rule assistant: rules are checked and corrected before they are shown | Innovation | Built; model evaluation pending |
+| E-03 | Snort rule assistant: rules are checked and corrected before they are shown | Innovation | **Done** |
 
 ---
 
@@ -20,15 +20,15 @@ the Stage 2 harness (`evaluation/`, 48 questions; see
 
 ### Problem
 
-Stage 2 baseline (Qwen3.5 4B / 2B on Metal, after rescoring): content was
-usually right (77% / 75% correct), but only 29% / 35% of answers passed
-strictly. The largest single cause:
+Stage 2 baseline (Qwen3.5 4B / 2B on Metal, final scoring rules): 81% / 62%
+of answers were correct, but only 42% / 23% passed strictly. The main
+causes:
 
 | Failure | 4B | 2B |
 |---|---|---|
-| Misattribution: retrieved framework text presented as the user's ("the framework references you provided", "You stated that no uploaded documents matched") | 52% | 48% |
-| Unprompted scope disclaimer on ordinary knowledge questions | 45% | 52% |
-| Format instruction not followed | 9% | 18% |
+| Misattribution: retrieved framework text presented as the user's ("the framework references you provided", "You stated that no uploaded documents matched") | 42% | 38% |
+| Unprompted scope disclaimer on ordinary knowledge questions | 45% | 50% |
+| Format instruction not followed | 9% | 64% |
 
 Cause, in `core/rag.py` `build_chat_messages()` (v1):
 
@@ -105,23 +105,23 @@ every run: see `evaluation/README.md`).
 | Baseline | 4B | v1 | 81% | 42% | 46% | 42% | 91% | 45% | 28.8 s |
 | Ablation | 4B | v2-context | 83% | 81% | 4% | 0% | 100% | 42% | 19.9 s |
 | **E-01** | 4B | **v2** | **81%** | **81%** | **2%** | **0%** | **100%** | **8%** | **5.8 s** |
-| Baseline (**unreliable**) | "2B" | v1 | 79% | 40% | 46% | 40% | 82% | 52% | 25.9 s |
+| Baseline | 2B | v1 | 62% | 23% | 38% | 38% | 36% | 50% | 12.5 s |
 | **E-01** | 2B | **v2** | 75% | **75%** | **2%** | **0%** | **100%** | **22%** | **3.2 s** |
 | Repeat | 2B | v2 | 75% | 75% | 2% | 0% | 100% | 22% | 2.8 s |
 
-**Correction (2026-12-26):** the 2B baseline row was almost certainly
-answered by 4B because of a model-switching fault (T-10 in the
-troubleshooting log). It is being repeated; the 2B before/after comparison
-below should not be used until then. The 4B rows are not affected.
+**Correction (2026-12-26):** the first 2B baseline had been answered by 4B
+because of a model-switching fault (T-10 in the troubleshooting log). The 2B
+baseline above is a repeat on a confirmed 2B, and the figures below use it.
+The 4B rows are not affected.
 
-Two runs were set aside: one served by a stale pre-E-01 process
+Other runs set aside: one served by a stale pre-E-01 process
 (`evaluation/results/_excluded/`), and one meant for 4B that ran on 2B,
 kept as the 2B repeat above (the runner recorded the real model).
 
 Findings:
 
-- **Strict pass roughly doubles** (4B 42% → 81%, 2B 40% → 75%) and
-  **misattribution disappears** (42% / 40% → 0%) for both model sizes.
+- **Strict pass rises sharply** (4B 42% → 81%, 2B 23% → 75%) and
+  **misattribution disappears** (42% / 38% → 0%) for both model sizes.
 - **Moving the retrieved material is what removes misattribution**: the
   ablation (`v2-context`, original persona) already reaches 0% and 81%
   strict pass. Format compliance also reaches 100% there, because the
@@ -135,16 +135,18 @@ Findings:
   refused questions the library does not cover (v2-context: RULE-05,
   RULE-06, SNORT-06, "not covered in the provided framework library
   entries"). With v2, RULE-05 is answered again.
-- **Correctness is unchanged for 4B (81% → 81%) and 2 questions lower for
-  2B (79% → 75%).** E-01 fixes how answers are framed, not what the model
+- **Correctness is unchanged for 4B (81% → 81%) and higher for 2B (62% →
+  75%).** For 4B, E-01 fixes how answers are framed, not what the model
   knows: the remaining wrong answers are invented Snort options (`live`,
   `--output-file`, `-L`) and wrong option meanings (`-c`), which no prompt
-  change addresses. 2B also over-refuses CONC-04 ("Anderson" taken for a
-  fictional character).
+  change addresses. The smaller model also gains correct answers and follows
+  format instructions (36% → 100%), probably because it no longer has to
+  find the question inside several thousand tokens of retrieved text. 2B
+  over-refuses CONC-04 ("Anderson" taken for a fictional character).
 - **Answers are shorter and faster**: median latency 28.8 s → 5.8 s (4B)
-  and 25.9 s → 3.2 s (2B), mostly because answers no longer carry
+  and 12.5 s → 3.2 s (2B), mostly because answers no longer carry
   disclaimers, forced control mappings and severity sections (2B median
-  length 3,495 → 626 characters).
+  length 3,193 → 626 characters).
 - **Run-to-run variation is small**: the 2B repeat reproduced 47 of 48
   answers word for word and every per-question score.
 
@@ -355,7 +357,60 @@ wording. They now use a complete session.
 
 ### Results on the held-out tasks
 
-Pending: Qwen3.5 4B and 2B, assistant off and on.
+20 tasks, one run per model, judged by Snort 2.9.20
+([4B](../evaluation/snort_results/20261226-214225_qwen3.5-4b-v2/summary.md),
+[2B](../evaluation/snort_results/20261226-221028_qwen3.5-2b-v2/summary.md)):
+
+| Model | Variant | Gave a rule | Loads | Detects | **Correct** | Median time |
+|---|---|---|---|---|---|---|
+| 4B | Assistant off | 40% | 10% | 10% | **5%** (1/20) | 10.4 s |
+| 4B | First draft only | 100% | 75% | 40% | **30%** (6/20) | – |
+| 4B | **Assistant on** | 100% | 90% | 80% | **75%** (15/20) | 3.2 s |
+| 2B | Assistant off | 35% | 0% | 0% | **0%** (0/20) | 7.6 s |
+| 2B | First draft only | 100% | 75% | 25% | **10%** (2/20) | – |
+| 2B | **Assistant on** | 100% | 85% | 50% | **25%** (5/20) | 1.4 s |
+
+- **4B: 1 of 20 correct without the assistant, 15 of 20 with it.** No task got
+  worse (14 gained, 0 lost; exact McNemar test p = 0.0001).
+- **The checking and repairs matter, not only the new prompt.** Of the 4B gain,
+  the rule-only prompt accounts for 1 → 6 correct and the checks and repairs
+  for 6 → 15 (9 gained, 0 lost; p = 0.004).
+- **2B remains too weak for this task.** It improves from 0 to 5 of 20, which
+  is not significant at this size (p = 0.06). Use 4B to write rules.
+- **On held-out tasks the score is lower than on the development tasks** (4B
+  75% against 96%, 2B 25% against 54%), which shows why the development score
+  could not be reported as the result.
+- The answers are also faster, because the model writes a rule instead of an
+  essay.
+- Fortis labelled 75 rules as valid syntax over both models and both sets;
+  Snort refused none of them.
+
+With the assistant off, SH-13 failed for a different reason: Fortis took
+"Write … downloads a PDF file" for a request to export a PDF report and
+returned an error.
+
+**What still goes wrong (4B):**
+
+| Task | Problem | Told the user? |
+|---|---|---|
+| SH-07, SH-11 | Broken `content` that the model could not correct in the drafts allowed | Yes: "Do not use this rule yet" |
+| SH-02 | Wrong hex: `5C 28` is `\(`, but the request says `${` | **No** |
+| SH-06 | Added `depth:6`, which the request did not ask for, so "public" is missed | **No** |
+| SH-19 | Left out "starts with", so it also matches later in the payload | **No** |
+
+So 3 of the 18 held-out rules labelled as valid syntax by 4B, and 12 of 17 by
+2B, were wrong without a warning. "Valid syntax" must not be read as "works";
+the answer says so and tells the user to replay a capture first.
+
+The failures were not used to change the assistant, so that these figures
+remain a held-out result.
+
+Evidence: [4B run, off](evidence/E-03/E-03-03-4b-terminal_1.png) and
+[on](evidence/E-03/E-03-03-4b-terminal_2.png) ·
+[2B run, off](evidence/E-03/E-03-04-2b-terminal_1.png) and
+[on](evidence/E-03/E-03-04-2b-terminal_2.png) ·
+SSH rule from the [first version](evidence/E-03/E-03-02-first-version-ssh-rule.png)
+and the [final version](evidence/E-03/E-03-05-ui-write-rule.png)
 
 ### Limitations
 

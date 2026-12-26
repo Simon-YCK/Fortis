@@ -1,0 +1,2272 @@
+{
+  "snort_version": "2.9.20",
+  "sets": {
+    "heldout": {
+      "off": {
+        "n": 20,
+        "loads": 0,
+        "detects": 0,
+        "correct": 0,
+        "gave_rule": 7,
+        "latency_median_s": 7.615
+      },
+      "on-first-draft": {
+        "n": 20,
+        "loads": 15,
+        "detects": 5,
+        "correct": 2,
+        "gave_rule": 20,
+        "latency_median_s": 1.36
+      },
+      "on": {
+        "n": 20,
+        "loads": 17,
+        "detects": 10,
+        "correct": 5,
+        "gave_rule": 20,
+        "latency_median_s": 1.36
+      }
+    },
+    "dev": {
+      "off": {
+        "n": 24,
+        "loads": 0,
+        "detects": 0,
+        "correct": 0,
+        "gave_rule": 8,
+        "latency_median_s": 8.704999999999998
+      },
+      "on-first-draft": {
+        "n": 24,
+        "loads": 12,
+        "detects": 4,
+        "correct": 3,
+        "gave_rule": 24,
+        "latency_median_s": 1.46
+      },
+      "on": {
+        "n": 24,
+        "loads": 16,
+        "detects": 13,
+        "correct": 13,
+        "gave_rule": 24,
+        "latency_median_s": 1.46
+      }
+    }
+  },
+  "rows": [
+    {
+      "variant": "off",
+      "id": "ST-01",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 6.01,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "ST-02",
+      "rules": [
+        "alert tcp any any -> $EXTERNAL_IP $TARGET_IP (msg:\"Potential Telnet Attempt\"; flag: SYN; sid: 1000000; rev: 1000000;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 6.64,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Undefined variable in the string: $EXTERNAL_IP."
+    },
+    {
+      "variant": "off",
+      "id": "ST-03",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 30.47,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "ST-04",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 4.48,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "ST-05",
+      "rules": [
+        "alert tcp any any -> any 22 (msg:\"SSH Connection Attempt\"; flow:established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,establish"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 42.27,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Rule options must be enclosed in '(' and ')'."
+    },
+    {
+      "variant": "off",
+      "id": "ST-06",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 4.36,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "ST-07",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 44.04,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "ST-08",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 14.35,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "ST-09",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 8.79,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "ST-10",
+      "rules": [
+        "alert tcp any any -> any 21 (msg:\"Potential FTP login attempt\"; flow:established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 44.22,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Rule options must be enclosed in '(' and ')'."
+    },
+    {
+      "variant": "off",
+      "id": "ST-11",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET any (msg:\"Large Ping Request\"; flow:established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 72.94,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Rule options must be enclosed in '(' and ')'."
+    },
+    {
+      "variant": "off",
+      "id": "ST-12",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 15.34,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "ST-13",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 6.77,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "ST-14",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 5.0,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "ST-15",
+      "rules": [
+        "alert tcp $HOME_NET any -> 4444 (msg:\"Possible Reverse Shell\"; flow:established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 29.86,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Unable to process the IP address: 4444."
+    },
+    {
+      "variant": "off",
+      "id": "ST-16",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 3.07,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "ST-17",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 29.36,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "ST-18",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 5.37,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "ST-19",
+      "rules": [
+        "alert tcp any any -> any 69 (msg:\"TFTP Read Request from Outside\"; flow:established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 41.84,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Rule options must be enclosed in '(' and ')'."
+    },
+    {
+      "variant": "off",
+      "id": "ST-20",
+      "rules": [
+        "alert tcp any any -> 192.168.1.50 3389 (msg:\"External access to RDP\"; flow:established,limit:10000,packets:10000,packetsize:10000,limit_window:60000,limit_action:alert)",
+        "alert tcp any any -> 192.168.1.50 3389 (msg:\"Block external RDP access\"; flow:established,limit:10000,packets:10000,packetsize:10000,limit_window:60000,limit_action:block)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 8.62,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Unknown Flow Option: 'limit:10000'"
+    },
+    {
+      "variant": "off",
+      "id": "ST-21",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 5.66,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "ST-22",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 4.14,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "ST-23",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 7.44,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "ST-24",
+      "rules": [
+        "alert tcp any any -> any 25 (\n    established,\n    established,\n    (\n        (\n            (\n                (\n                    (\n                        (\n                            (\n                                (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n                        (\n                            (\n                                (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n                        (\n                            (\n                                (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n                        (\n                            (\n                                (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n                        (\n                            (\n                                (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n                        (\n                            (\n                                (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n                        (\n                            (\n                                (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n                        (\n                            (\n                                (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n                        (\n                            (\n                                (\n (\n (\n (\n (\n (\n (\n (\n (\n (\n ("
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 33.24,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Rule options must be enclosed in '(' and ')'."
+    },
+    {
+      "variant": "off",
+      "id": "SH-01",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 2.45,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "SH-02",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 43.98,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "SH-03",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 5.1,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "SH-04",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 6.46,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "SH-05",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 4.97,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "SH-06",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 4.23,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "SH-07",
+      "rules": [
+        "alert tcp any any -> any any (msg:\"Possible SYN Flood Attack\"; flow:established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 43.33,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Rule options must be enclosed in '(' and ')'."
+    },
+    {
+      "variant": "off",
+      "id": "SH-08",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 44.89,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "SH-09",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 5.23,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "SH-10",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 36.7,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "SH-11",
+      "rules": [
+        "alert tcp any any -> any 80 (msg:\"Potential Directory Listing Attempt\"; content:\"/\"; nocache; http_response_code 200; http_response_code 301; http_response_code 302; http_response_code 303; http_response_code 304; http_response_code 305; http_response_code 306; http_response_code 307; http_response_code 308; http_response_code 400; http_response_code 403; http_response_code 404; http_response_code 500; http_response_code 502; http_response_code 503; http_response_code 504; http_response_code 505; http_response_code 506; http_response_code 507; http_response_code 508; http_response_code 510; http_response_code 511; http_response_code 512; http_response_code 513; http_response_code 514; http_response_code 515; http_response_code 516; http_response_code 517; http_response_code 518; http_response_code 519; http_response_code 520; http_response_code 521; http_response_code 522; http_response_code 523; http_response_code 524; http_response_code 525; http_response_code 526; http_response_code 527; http_response_code 528; http_response_code 529; http_response_code 530; http_response_code 531; http_response_code 532; http_response_code 533; http_response_code 534; http_response_code 535; http_response_code 536; http_response_code 537; http_response_code 538; http_response_code 539; http_response_code 540; http_response_code 541; http_response_code 542; http_response_code 543; http_response_code 544; http_response_code 545; http_response_code 546; http_response_code 547; http_response_code 548; http_response_code 549; http_response_code 550; http_response_code 551; http_response_code 552; http_response_code 553; http_response_code 554; http_response_code 555; http_response_code 556; http_response_code 557; http_response_code 558; http_response_code 559; http_response_code 560; http_response_code 561; http_response_code 562; http_response_code 563; http_response_code 564; http_response_code 565; http_response_code 566; http_response_code 567; http_response_code 568; http_response_code 569; http_response_code 570; http_response_code 571; http_response_code 572; http_response_code 573; http_response_code 574; http_response_code 575; http_response_code 576; http_response_code 577; http_response_code 578; http_response_code 579; http_response_code 580; http_response_code 581; http_response_code 582; http_response_code 583; http_response_code 584; http_response_code 585; http_response_code 586; http_response_code 587; http_response_code 588; http_response_code 589; http_response_code 590; http_response_code 591; http_response_code 592; http_response_code 593; http_response_code 594; http_response_code 595; http_response_code 596; http_response_code 597; http_response_code 598; http_response_code 599; http_response_code 600; http_response_code 601; http_response_code 602; http_response_code 603; http_response_code 604; http_response_code 605; http_response_code 606; http_response_code 607; http_response_code 608; http_response_code 609; http_response_code 610; http_response_code 611; http_response_code 612; http_response_code 613; http_response_code 614; http_response_code 615; http_response_code 616; http_response_code 617; http_response_code 618; http_response_code 619; http_response_code 620; http_response_code 621; http_response_code 622; http_response_code 623; http_response_code 624; http_response_code 625; http_response_code 626; http_response_code 627; http_response_code 628; http_response_code 629; http_response_code 630; http_response_code 631; http_response_code 632; http_response_code 633; http_response_code 634; http_response_code 635; http_response_code 636; http_response_code 637; http_response_code 638; http_response_code 639; http_response_code 640; http_response_code 641; http_response_code 642; http_response_code 643; http_response_code 644; http_response_code 645; http_response_code 646; http_response_code 647; http_response_code 648; http_response_code 649; http_response_code 650; http_response_code 651; http_response_code 652; http_response_code 653; http_response_code 654; http_response_code 655; http_response_code 656; http_response_code 657; http_response_code 658; http_response_code 659; http_response_code 660; http_response_code 661; http_response_code 662; http_response_code 663; http_response_code 664; http_response_code 665; http_response_code 666; http_response_code 667; http_response_code 668; http_response_code 669; http_response_code 670; http_response_code 671; http_response_code 672; http_response_code 673; http_response_code 674; http_response_code 675; http_response_code 676; http_response_code 677; http_response_code 678; http_response_code 679; http_response_code 680; http_response_code 681; http_response_code 682; http_response_code 683; http_response_code 684; http_response_code 685; http_response_code 686; http_response_code 687; http_response_code 688; http_response_code 689; http_response_code 690; http_response_code 691; http_response_code 692; http_response_code 693; http_response_code 694; http_response_code 695; http_response_code 696; http_response_code 697; http_response_code 698; http_response_code 699; http_response_code 700; http_response_code 701; http_response_code 702; http_response_code 703; http_response_code 704; http_response_code 705; http_response_code 706; http_response_code 707; http_response_code 708; http_response_code 709; http_response_code 710; http_response_code 711; http_response_code 712; http_response_code 713; http_response_code 714; http_response_code 715; http_response_code 716; http_response_code 717; http_response_code 718;"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 36.71,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Rule options must be enclosed in '(' and ')'."
+    },
+    {
+      "variant": "off",
+      "id": "SH-12",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 8.37,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "SH-13",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 0.01,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "SH-14",
+      "rules": [
+        "alert tcp $HOME_NET any -> $EXTERNAL_NET 53 (msg:\"Potential DNS Tunneling to $C2_DOMAIN\"; flag: none; sid: 1000000; rev: 1; ip_proto: udp; tcp_flags: SYN; tcp_dst: $C2_DOMAIN; tcp_src: $HOME_NET; tcp_src_port: 53; tcp_dst_port: 443; tcp_payload: 1000; tcp_payload_len: 1000; comment:\"Alert on DNS queries to known C2 domain with large payload\";)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 8.58,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Unknown rule option: 'flag'."
+    },
+    {
+      "variant": "off",
+      "id": "SH-15",
+      "rules": [
+        "alert tcp any any -> any 80 (msg:\"Potential HTTP Request\"; flow:established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,establish"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 44.62,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Rule options must be enclosed in '(' and ')'."
+    },
+    {
+      "variant": "off",
+      "id": "SH-16",
+      "rules": [
+        "alert tcp any any -> any 53 (msg:\"Ping Flood Detected\"; flow:established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,established,"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 44.55,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Rule options must be enclosed in '(' and ')'."
+    },
+    {
+      "variant": "off",
+      "id": "SH-17",
+      "rules": [
+        "alert tcp any any -> any 23 (msg:\"Failed authentication on Telnet\"; flow:established,limit 10/sec,packets 1000,code 401,ext_auth_proto \"telnet\";)",
+        "alert tcp any any -> any 23 (msg:\"Login incorrect\"; flow:established,limit 1000,packets 1000,ext_auth_proto \"telnet\";)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 15.83,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Unknown Flow Option: 'limit 10/sec'"
+    },
+    {
+      "variant": "off",
+      "id": "SH-18",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 5.46,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "SH-19",
+      "rules": [],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 5.07,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "no rule in the answer"
+    },
+    {
+      "variant": "off",
+      "id": "SH-20",
+      "rules": [
+        "alert tcp any any -> any 123 (msg:\"NTP Monlist Request Detected\"; sid:1000000; rev:1; log;</alert>"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 6.86,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Rule options must be enclosed in '(' and ')'."
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-01",
+      "rules": [
+        "alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:\"ICMP ping to home network\"; flow:to_server,established; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 1.39,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Cannot check flow connection for ICMP traffic"
+    },
+    {
+      "variant": "on",
+      "id": "ST-01",
+      "rules": [
+        "alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:\"ICMP ping to home network\"; itype:8; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.39,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-02",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 23 (msg:\"Telnet SYN attempt\"; flow:to_server,established; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 1.42,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-02",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 23 (msg:\"Telnet SYN attempt\"; flags:S; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.42,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-03",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 2401 (msg:\"CVS buffer overflow exploit attempt\"; flow:to_server,established; content:\"|45|6e|74|72|79|20|43|43|43|43|43|43|43|43|2f|43|43|\"; content:\"|45|6e|74|72|79|20|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 26.29,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Rule options must be enclosed in '(' and ')'."
+    },
+    {
+      "variant": "on",
+      "id": "ST-03",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 2401 (msg:\"CVS buffer overflow exploit attempt\"; flow:to_server,established; content:\"|45 6e 74 72 79 20 43 43 43 43 43 43 43 43 2f 43 43|\"; content:\"|45|6e|74|72|79|20|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|43|; dsize:>512; content:\"Entry CCCCCCCCC/CC\";)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": false,
+      "latency_s": 26.29,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Content data needs to be enclosed in quotation marks (\")!"
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-04",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:\"Malicious JPEG download detected\"; flow:to_server,established; content:\"|FF|ED|00|00|\"; nocase; classtype:attempted-recon; sid:1000002; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 1.6,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Hexmode is not completed."
+    },
+    {
+      "variant": "on",
+      "id": "ST-04",
+      "rules": [
+        "alert tcp $EXTERNAL_NET 80 -> $HOME_NET any (msg:\"Malicious JPEG download detected\"; flow:to_client,established; content:\"|FF ED 00 00|\"; nocase; content:\"Content-Type|3A| image/jpeg\"; nocase; classtype:attempted-recon; sid:1000002; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.6,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-05",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 22 (msg:\"SSH brute force attempt\"; flow:to_server,established; content:\"\"; pcre:\"SYN\"; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 1.4,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Bad pattern length!"
+    },
+    {
+      "variant": "on",
+      "id": "ST-05",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 22 (msg:\"SSH brute force attempt\"; flags:S; detection_filter:track by_src, count 5, seconds 60; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.4,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-06",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:\"Web request for /etc/passwd\"; flow:to_server,established; content:\"|00|/etc/passwd|\"; nocase; classtype:attempted-admin; sid:1000002; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 3.23,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Hexmode is not completed."
+    },
+    {
+      "variant": "on",
+      "id": "ST-06",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:\"Web request for /etc/passwd\"; flow:to_server,established; content:\"|00|/etc/passwd|\"; nocase; http_uri; classtype:attempted-admin; sid:1000002; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": false,
+      "latency_s": 3.23,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Hexmode is not completed."
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-07",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:\"SQL injection attempt: union select\"; flow:to_server,established; content:\"union select\"; nocase; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 1.44,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-07",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:\"SQL injection attempt: union select\"; flow:to_server,established; content:\"union select\"; nocase; http_uri; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.44,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-08",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:\"SQLmap User-Agent detected\"; flow:to_server,established; content:\"|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|0"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 16.41,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Rule options must be enclosed in '(' and ')'."
+    },
+    {
+      "variant": "on",
+      "id": "ST-08",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:\"SQLmap User-Agent detected\"; flow:to_server,established; content:\"|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|00|0"
+      ],
+      "checker_valid": false,
+      "claimed_valid": false,
+      "latency_s": 16.41,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Rule options must be enclosed in '(' and ')'."
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-09",
+      "rules": [
+        "alert udp $HOME_NET any -> $EXTERNAL_NET 53 (msg:\"DNS malware-c2 query\"; flow:to_server,established; content:\"|03|malware-c2|07|example|03|com|00|\"; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 1.66,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-09",
+      "rules": [
+        "alert udp $HOME_NET any -> $EXTERNAL_NET 53 (msg:\"DNS malware-c2 query\"; flow:to_server; content:\"|0A|malware-c2|07|example\"; nocase; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.66,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-10",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 21 (msg:\"FTP USER root attempt\"; flow:to_server,established; content:\"USER root\"; nocase; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 1.4,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-10",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 21 (msg:\"FTP USER root attempt\"; flow:to_server,established; content:\"USER root\"; nocase; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.4,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-11",
+      "rules": [
+        "alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:\"ICMP echo request with large payload\"; flow:to_server,established; content:\"|00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 0"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 24.88,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Rule options must be enclosed in '(' and ')'."
+    },
+    {
+      "variant": "on",
+      "id": "ST-11",
+      "rules": [
+        "alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:\"ICMP echo request with large payload\"; content:\"|00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 0; itype:8; dsize:>800;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": false,
+      "latency_s": 24.88,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Content data needs to be enclosed in quotation marks (\")!"
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-12",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET (msg:\"TCP NULL scan detected\"; flow:to_server,established; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 2.59,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "***Rule--PortVar Parse error: (pos=1,error=not a number)"
+    },
+    {
+      "variant": "on",
+      "id": "ST-12",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET (msg:\"TCP NULL scan detected\"; flow:to_server,established; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": false,
+      "latency_s": 2.59,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "***Rule--PortVar Parse error: (pos=1,error=not a number)"
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-13",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET (msg:\"XMAS scan detected\"; flow:to_server,established; content:\"FIN PSH URG\"; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 2.83,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "***Rule--PortVar Parse error: (pos=1,error=not a number)"
+    },
+    {
+      "variant": "on",
+      "id": "ST-13",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET (msg:\"XMAS scan detected\"; flow:to_server,established; content:\"FIN PSH URG\"; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": false,
+      "latency_s": 2.83,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "***Rule--PortVar Parse error: (pos=1,error=not a number)"
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-14",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 0 (msg:\"TCP SYN+FIN attack\"; flow:to_server,established; content:\"SYN|FIN\"; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 1.4,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "What is this \"I\"(0x49) doing in your binary buffer?  Valid hex values only please! (0x0 - 0xF) Position: 5"
+    },
+    {
+      "variant": "on",
+      "id": "ST-14",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 0 (msg:\"TCP SYN+FIN attack\"; flags:FS; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.4,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-15",
+      "rules": [
+        "alert tcp $HOME_NET any -> $EXTERNAL_NET 4444 (msg:\"Possible reverse shell attempt\"; flow:to_server,established; content:\"|00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 16.3,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Rule options must be enclosed in '(' and ')'."
+    },
+    {
+      "variant": "on",
+      "id": "ST-15",
+      "rules": [
+        "alert tcp $HOME_NET any -> $EXTERNAL_NET 4444 (msg:\"Possible reverse shell attempt\"; flow:to_server,established; content:\"|00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00"
+      ],
+      "checker_valid": false,
+      "claimed_valid": false,
+      "latency_s": 16.3,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Rule options must be enclosed in '(' and ')'."
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-16",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 445 (msg:\"SMB connection attempt\"; flow:to_server,established; classtype:attempted-admin; sid:1000002; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 1.3,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-16",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 445 (msg:\"SMB connection attempt\"; flags:S; classtype:attempted-admin; sid:1000002; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.3,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-17",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:\"Web server response with root uid\"; flow:to_server,established; content:\"uid=0\"; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 1.39,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        true
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-17",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:\"Web server response with root uid\"; flow:to_server,established; content:\"uid=0\"; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.39,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        true
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-18",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:\"HTTP POST /login.php request\"; flow:to_server,established; content:\"POST /login.php\"; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 1.4,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-18",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:\"HTTP POST /login.php request\"; flow:to_server,established; content:\"POST /login.php\"; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.4,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-19",
+      "rules": [
+        "alert udp $EXTERNAL_NET any -> $HOME_NET 69 (msg:\"TFTP read request from external host\"; flow:to_server,established; content:\"|00 01|\"; classtype:attempted-recon; sid:1000002; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 1.47,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-19",
+      "rules": [
+        "alert udp $EXTERNAL_NET any -> $HOME_NET 69 (msg:\"TFTP read request from external host\"; flow:to_server; content:\"|00 01|\"; classtype:attempted-recon; sid:1000002; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.47,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-20",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> 192.168.1.50 3389 (msg:\"Remote Desktop connection attempt\"; flow:to_server,established; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 1.45,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-20",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> 192.168.1.50 3389 (msg:\"Remote Desktop connection attempt\"; flow:to_server,established; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.45,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-21",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 8080,8443 (msg:\"External connection to web ports\"; flow:to_server,established; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 1.39,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false,
+        false
+      ],
+      "false_alerts": [
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-21",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 8080,8443 (msg:\"External connection to web ports\"; flags:S; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.39,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true,
+        true
+      ],
+      "false_alerts": [
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-22",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:\"Windows executable download attempt\"; flow:to_server,established; content:\"MZ\"; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 1.33,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-22",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:\"Windows executable download attempt\"; flow:to_server,established; content:\"MZ\"; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.33,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-23",
+      "rules": [
+        "alert tcp any -> $HOME_NET 22 (msg:\"SSH connection attempt\"; flow:to_server,established; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 2.55,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Port value missing in rule!"
+    },
+    {
+      "variant": "on",
+      "id": "ST-23",
+      "rules": [
+        "alert tcp any -> $HOME_NET 22 (msg:\"SSH connection attempt\"; flow:to_server,established; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": false,
+      "latency_s": 2.55,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Port value missing in rule!"
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "ST-24",
+      "rules": [
+        "alert tcp $HOME_NET any -> $EXTERNAL_NET 25 (msg:\"Spam bot connection attempt\"; flow:to_server,established; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 2.86,
+      "loads": true,
+      "detects": true,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        true,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "ST-24",
+      "rules": [
+        "alert tcp [$HOME_NET,!192.168.1.25] any -> $EXTERNAL_NET 25 (msg:\"Spam bot connection attempt\"; flow:to_server,established; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 2.86,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "SH-01",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:\"Web login page access attempt\"; flow:to_server,established; content:\"|03|wp|07|login|03|php|00|\"; nocase; classtype:web-application-attack; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 1.65,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "SH-01",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:\"Web login page access attempt\"; flow:to_server,established; content:\"|03|wp|07|login|03|php|00|\"; nocase; classtype:web-application-attack; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.65,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "SH-02",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:\"Log4Shell ${jndi:} attempt\"; flow:to_server,established; content:\"${jndi:\"; nocase; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 1.54,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "SH-02",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:\"Log4Shell ${jndi:} attempt\"; flow:to_server,established; content:\"${jndi:\"; nocase; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.54,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "SH-03",
+      "rules": [
+        "alert tcp $HOME_NET any -> $EXTERNAL_NET 6667 (msg:\"IRC connection attempt\"; flow:to_server,established; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 1.32,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "SH-03",
+      "rules": [
+        "alert tcp $HOME_NET any -> $EXTERNAL_NET 6667 (msg:\"IRC connection attempt\"; flags:S; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.32,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "SH-04",
+      "rules": [
+        "alert icmp $EXTERNAL_NET any -> $HOME_NET 3 (msg:\"ICMP Destination Unreachable\"; flow:to_server,established; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 1.33,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Cannot check flow connection for ICMP traffic"
+    },
+    {
+      "variant": "on",
+      "id": "SH-04",
+      "rules": [
+        "alert icmp $EXTERNAL_NET any -> $HOME_NET 3 (msg:\"ICMP Destination Unreachable\"; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.33,
+      "loads": true,
+      "detects": true,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        true,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "SH-05",
+      "rules": [
+        "alert tcp $EXTERNAL_NET $HOME_NET 21 -> $EXTERNAL_NET any (msg:\"FTP password guessing detected\"; flow:to_server,established; content:\"530 Login incorrect\"; nocase; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 3.08,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "***PortVar Lookup failed on '$HOME_NET'."
+    },
+    {
+      "variant": "on",
+      "id": "SH-05",
+      "rules": [
+        "alert tcp $EXTERNAL_NET $HOME_NET 21 -> $EXTERNAL_NET any (msg:\"FTP password guessing detected\"; flow:to_server,established; content:\"530 Login incorrect\"; nocase; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": false,
+      "latency_s": 3.08,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "***PortVar Lookup failed on '$HOME_NET'."
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "SH-06",
+      "rules": [
+        "alert udp $EXTERNAL_NET any -> $HOME_NET 161 (msg:\"SNMP public community string used\"; flow:to_server,established; classtype:attempted-recon; sid:1000002; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 1.33,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "SH-06",
+      "rules": [
+        "alert udp $EXTERNAL_NET any -> $HOME_NET 161 (msg:\"SNMP public community string used\"; flow:to_server; classtype:attempted-recon; sid:1000002; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.33,
+      "loads": true,
+      "detects": true,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        true,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "SH-07",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 0 (flow:to_server,established; pcre:\"SYN|RST\"; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 4.2,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "unable to parse pcre regex \"SYN|RST\""
+    },
+    {
+      "variant": "on",
+      "id": "SH-07",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 0 (msg:\"TCP SYN and RST packet\"; pcre:\"SYN|RST\"; flags:SR; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": false,
+      "latency_s": 4.2,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "unable to parse pcre regex \"SYN|RST\""
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "SH-08",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 0 (msg:\"TCP FIN scan detected\"; flow:to_server,established; content:\"FIN\"; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 1.37,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "SH-08",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 0 (msg:\"TCP FIN scan detected\"; flags:F; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.37,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "SH-09",
+      "rules": [
+        "alert tcp $HOME_NET any -> $EXTERNAL_NET 53 (msg:\"DNS exfil.badsite.example query\"; flow:to_server,established; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 1.35,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "SH-09",
+      "rules": [
+        "alert tcp $HOME_NET any -> $EXTERNAL_NET 53 (msg:\"DNS exfil.badsite.example query\"; flow:to_server,established; content:\"|05|exfil|07|badsite|07|example\"; nocase; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.35,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "SH-10",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> 192.168.1.30 3306 (msg:\"MySQL connection attempt\"; flow:to_server,established; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 1.44,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "SH-10",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> 192.168.1.30 3306 (msg:\"MySQL connection attempt\"; flags:S; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.44,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "SH-11",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:\"Web server directory listing detected\"; flow:to_server,established; content:\"|00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 0"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 15.77,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Rule options must be enclosed in '(' and ')'."
+    },
+    {
+      "variant": "on",
+      "id": "SH-11",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:\"Web server directory listing detected\"; flow:to_server,established; content:\"|00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 0; content:\"Index of /\";)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": false,
+      "latency_s": 15.77,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Content data needs to be enclosed in quotation marks (\")!"
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "SH-12",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:\"Web request for cmd.exe\"; flow:to_server,established; content:\"|03|cmd|07|exe|03|com|00|\"; nocase; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 1.52,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "SH-12",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:\"Web request for cmd.exe\"; flow:to_server,established; content:\"|03|cmd|07|exe|03|com|00|\"; nocase; http_uri; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.52,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "SH-13",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:\"PDF download from external host\"; flow:to_server,established; content:\"%PDF\"; classtype:attempted-recon; sid:1000002; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 1.28,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "SH-13",
+      "rules": [
+        "alert tcp $EXTERNAL_NET 80 -> $HOME_NET any (msg:\"PDF download from external host\"; flow:to_client,established; content:\"%PDF\"; classtype:attempted-recon; sid:1000002; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.28,
+      "loads": true,
+      "detects": true,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        true
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "SH-14",
+      "rules": [
+        "alert udp $HOME_NET any -> $EXTERNAL_NET 53 (msg:\"Possible DNS tunneling\"; flow:to_server,established; content:\"|03|\"; dsize:>400; classtype:attempted-recon; sid:1000002; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 1.37,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "SH-14",
+      "rules": [
+        "alert udp $HOME_NET any -> $EXTERNAL_NET 53 (msg:\"Possible DNS tunneling\"; flow:to_server; content:\"|03|\"; dsize:>400; classtype:attempted-recon; sid:1000002; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.37,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "SH-15",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:\"HTTP PUT request\"; flow:to_server,established; content:\"PUT\"; nocase; classtype:attempted-recon; sid:1000002; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 1.28,
+      "loads": true,
+      "detects": true,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        true
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "SH-15",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 80 (msg:\"HTTP PUT request\"; flow:to_server,established; content:\"PUT\"; nocase; classtype:attempted-recon; sid:1000002; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.28,
+      "loads": true,
+      "detects": true,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        true
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "SH-16",
+      "rules": [
+        "alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:\"ICMP ping flood\"; flow:to_server,established; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": false,
+      "claimed_valid": null,
+      "latency_s": 1.17,
+      "loads": false,
+      "detects": false,
+      "correct": false,
+      "snort_error": "Cannot check flow connection for ICMP traffic"
+    },
+    {
+      "variant": "on",
+      "id": "SH-16",
+      "rules": [
+        "alert icmp $EXTERNAL_NET any -> $HOME_NET any (msg:\"ICMP ping flood\"; itype:8; detection_filter:track by_src, count 20, seconds 10; classtype:attempted-recon; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.17,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "SH-17",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 23 (msg:\"Telnet Login incorrect\"; flow:to_server,established; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 1.19,
+      "loads": true,
+      "detects": true,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        true,
+        true
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "SH-17",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 23 (msg:\"Telnet Login incorrect\"; flow:to_server,established; content:\"Login incorrect\"; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.19,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        true
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "SH-18",
+      "rules": [
+        "alert tcp $HOME_NET any -> 198.51.100.77 any (msg:\"TCP C2 traffic to 198.51.100.77\"; flow:to_server,established; classtype:attempted-admin; sid:1000002; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 3.08,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "SH-18",
+      "rules": [
+        "alert tcp $HOME_NET any -> 198.51.100.77 any (msg:\"TCP C2 traffic to 198.51.100.77\"; flow:to_server,established; classtype:attempted-admin; sid:1000002; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 3.08,
+      "loads": true,
+      "detects": true,
+      "correct": true,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "SH-19",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 110 (msg:\"POP3 clear text password sent\"; flow:to_server,established; content:\"PASS \"; nocase; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 1.31,
+      "loads": true,
+      "detects": true,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        true
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "SH-19",
+      "rules": [
+        "alert tcp $EXTERNAL_NET any -> $HOME_NET 110 (msg:\"POP3 clear text password sent\"; flow:to_server,established; content:\"PASS \"; nocase; classtype:attempted-admin; sid:1000001; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.31,
+      "loads": true,
+      "detects": true,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        true
+      ],
+      "false_alerts": [
+        false,
+        true
+      ]
+    },
+    {
+      "variant": "on-first-draft",
+      "id": "SH-20",
+      "rules": [
+        "alert udp $EXTERNAL_NET any -> $HOME_NET 123 (msg:\"NTP MONLIST request\"; content:\"17 00 03 2a\"; flow:to_server,established; classtype:attempted-recon; sid:1000002; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": null,
+      "latency_s": 1.32,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    },
+    {
+      "variant": "on",
+      "id": "SH-20",
+      "rules": [
+        "alert udp $EXTERNAL_NET any -> $HOME_NET 123 (msg:\"NTP MONLIST request\"; content:\"17 00 03 2a\"; flow:to_server; content:\"|17 00 03|*\"; classtype:attempted-recon; sid:1000002; rev:1;)"
+      ],
+      "checker_valid": true,
+      "claimed_valid": true,
+      "latency_s": 1.32,
+      "loads": true,
+      "detects": false,
+      "correct": false,
+      "snort_error": "",
+      "alerts": [
+        false
+      ],
+      "false_alerts": [
+        false,
+        false
+      ]
+    }
+  ],
+  "claims": {
+    "claimed_valid": 33,
+    "claimed_valid_but_rejected": []
+  }
+}
