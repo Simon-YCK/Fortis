@@ -265,16 +265,26 @@ def test_rescore_handles_rows_saved_before_format_check_rename(tmp_path):
     assert json.loads((folder / "answers.jsonl").read_text())["constraint"] == {"max_sentences": 1}
 
 
-def test_runner_warns_when_loaded_model_differs_from_selection(fake_fortis, tmp_path, monkeypatch, capsys):
-    """Seen on 2026-12-22: a stale Fortis served a run whose speed matched 2B
-    while the selection said 4B. The runner now records and flags this."""
+def test_runner_stops_when_another_model_answers(fake_fortis, tmp_path, monkeypatch):
+    """T-10: two runs were served by a model other than the selected one. The
+    runner now checks after the first answer and stops."""
     monkeypatch.setattr(_FakeFortis, "loaded", "Qwen3.5-2B-Q4_K_M.gguf")
     ns = run_eval.main.__globals__["argparse"].Namespace(
         url=fake_fortis, questions=QUESTIONS, out=str(tmp_path), label="w", ids=["CONC-05"],
         category=None, limit=None, role=None, timeout=10, allow_stub=False, rescore=None, expect_model=None)
+    with pytest.raises(SystemExit) as exc:
+        run_eval.run(ns)
+    assert "Qwen3.5-4B-Q4_K_M.gguf is selected, but Qwen3.5-2B-Q4_K_M.gguf answered" in str(exc.value)
+
+
+def test_runner_records_a_switch_during_the_run(fake_fortis, tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(run_eval, "wrong_model", lambda *a: None)      # right model at the start ...
+    monkeypatch.setattr(_FakeFortis, "loaded", "Qwen3.5-2B-Q4_K_M.gguf")   # ... another one at the end
+    ns = run_eval.main.__globals__["argparse"].Namespace(
+        url=fake_fortis, questions=QUESTIONS, out=str(tmp_path), label="w", ids=["CONC-05"],
+        category=None, limit=None, role=None, timeout=10, allow_stub=False, rescore=None, expect_model=None)
     folder = run_eval.run(ns)
-    run_info = json.load(open(os.path.join(folder, "run.json")))
-    assert "2B" in run_info["warning"]
+    assert "2B" in json.load(open(os.path.join(folder, "run.json")))["warning"]
     assert "WARNING" in open(os.path.join(folder, "summary.md")).read()
     assert "WARNING" in capsys.readouterr().out
 

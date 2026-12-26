@@ -71,6 +71,16 @@ class FortisClient:
         return self._req("POST", "/chat", body)["reply"]
 
 
+def wrong_model(client, selected: str):
+    """After the first answer: the loaded file if it is not the selected one.
+    Two runs were mislabelled because the selection alone was trusted (T-10)."""
+    try:
+        loaded = client.model_status().get("loaded_model")
+    except Exception:
+        return None
+    return loaded if loaded and selected and loaded != selected else None
+
+
 def load_questions(path: str, ids=None, categories=None, limit=None):
     items = [json.loads(ln) for ln in open(path, encoding="utf-8") if ln.strip()]
     if ids:
@@ -204,6 +214,11 @@ def run(args) -> str:
             mark = "PASS" if row["strict_pass"] else ("ERR " if error else "fail")
             extra = "; ".join(row["hallucination"])[:70]
             print(f"[{i:>2}/{len(items)}] {mark} {item['id']:<10} {latency:>6.1f}s {extra}", flush=True)
+            if i == 1:
+                other = wrong_model(client, run_info["model"])
+                if other:
+                    sys.exit(f"STOPPED: {run_info['model']} is selected, but {other} answered. Quit Fortis "
+                             f"(Cmd+Q), start it again and re-run. Delete the unfinished folder {folder}.")
 
     run_info["duration_s"] = round(time.perf_counter() - t_run, 1)
     # Which file the engine actually loaded (the selection alone does not prove it).

@@ -175,6 +175,12 @@ def list_local_models() -> list:
         return []
 
 
+def is_tier_file(tier_id: str, filename: str) -> bool:
+    """True when a GGUF file name belongs to the tier. The patterns in "match"
+    are alternatives ("-2b" or "_2b"), so one of them is enough (T-10)."""
+    return any(p in filename.lower() for p in TIERS[tier_id]["match"])
+
+
 def tier_status(hw=None) -> dict:
     """tier_id -> {label, size_gb, downloaded, active, roles, min_vram_gb, n_ctx, fits}
     for the UI picker. `fits` (engine.hardware.tier_fits) is decided here, not
@@ -188,10 +194,10 @@ def tier_status(hw=None) -> dict:
     sel = active and os.path.basename(active).lower()
     out = {}
     for tier_id, info in TIERS.items():
-        downloaded = any(all(m in name for m in info["match"]) for name in local)
+        downloaded = any(is_tier_file(tier_id, name) for name in local)
         active_match = False
         if sel and downloaded:
-            active_match = any(m in sel for m in info["match"])
+            active_match = is_tier_file(tier_id, sel)
         out[tier_id] = {
             "label": info["label"],
             "size_gb": info["size_gb"],

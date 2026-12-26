@@ -18,6 +18,7 @@ entries are added at the bottom. Each entry links to the commit that fixes it.
 | T-07 | Model dialog: "Chat & analysis" lists no models on any machine | Medium (UX, hides main role) | **Fixed** |
 | T-08 | macOS hardware detection: RAM always 8 GB, NVIDIA-only VRAM, GPU unused | High (wrong tier, slow) | **Fixed** |
 | T-09 | Setup re-runs create the CUDA marker on any machine (Macs report "cuda") | Low (wrong status; could mislead CUDA offload) | **Fixed** |
+| T-10 | Switching between the 2B and 4B models has no effect until Fortis is restarted | High (wrong model answers; invalidates evaluation runs) | **Fixed** |
 
 ---
 
@@ -712,6 +713,69 @@ stale marker and `/api/model/status` reports `backend_wheel: "metal"`
 Windows.
 
 Evidence: [marker removed, status metal](evidence/T-09/T09-after-status-metal.png)
+
+---
+
+## T-10: The old model keeps answering after another one is picked
+
+**Date found / fixed:** 2026-12-26
+**Status:** Fixed
+
+### Symptom
+
+An evaluation run started with 2B selected ended with "selected
+Qwen3.5-2B-Q4_K_M.gguf but the engine had Qwen3.5-4B-Q4_K_M.gguf loaded".
+The dialog showed 2B as the active model during the whole run.
+
+### Diagnosis
+
+- Generation speed identified the model that really answered: about 110
+  characters/s in this run, the same as 4B. Confirmed 2B runs reach 210 to
+  260.
+- `tier_status()` in `engine/model_manager.py` decided whether a tier is
+  downloaded with `all(m in name for m in info["match"])`. For 2B the
+  patterns are `["-2b", "_2b"]`. These are alternatives, and no file name
+  contains both, so 2B and 4B always counted as *not downloaded*.
+- Picking such a tier therefore started a download. The file was already
+  there, so this finished quickly and called `set_selection()`, but unlike
+  the normal route it never unloaded the current model.
+- `ensure_loaded()` only loads when no model is in memory, so the old model
+  went on answering under the new name.
+
+Reproduced without a real model by calling the same endpoints: selected 2B,
+loaded 4B.
+
+### Root cause
+
+`all()` used where `any()` was meant (present in upstream `20dfe52`), and an
+engine that trusted every caller to unload the model after a change.
+
+### Fix
+
+- `is_tier_file()` matches any of a tier's patterns; it is now used by the
+  dialog status and by the "already downloaded" check, which was also case
+  sensitive.
+- `ensure_loaded()` compares the loaded file with the selected one before
+  every answer and reloads if they differ, whichever route changed it.
+- Both evaluation runners check the loaded model after the first answer and
+  stop if it is not the selected one.
+
+### Verification
+
+`test_model_switch.py` adds 6 tests; 3 of them fail on the old code. Full
+suite: 434 passed.
+
+### Effect on earlier results
+
+- The first E-03 run labelled 2B was a second 4B run and has been relabelled.
+- The 2026-12-22 run meant for 4B that ran on 2B (T-10 in the other
+  direction) had already been relabelled as a 2B repeat.
+- The 2026-12-21 **2B baseline with prompt v1** ran at 135 characters/s,
+  like 4B (129) and unlike 2B, so it was almost certainly answered by 4B. It
+  predates the check of the loaded model. It is marked as unreliable and is
+  being repeated.
+
+Evidence: [2B selected, 4B answered](evidence/T-10/T-10-01-2b-selected-4b-answered.png)
 
 ---
 

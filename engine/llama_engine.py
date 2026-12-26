@@ -292,8 +292,24 @@ def load_model(path: Optional[str] = None, n_ctx: Optional[int] = None) -> None:
         _load_sync()
 
 
+def _selection_changed() -> bool:
+    """The user picked another model since the current one was loaded.
+    Checked before every answer, so no code path that changes the selection
+    (dialog, download, state file) can leave the old model answering (T-10)."""
+    loaded = _STATE["path"]
+    if _STATE["model"] is None or not loaded:
+        return False
+    wanted = current_model_path()
+    return bool(wanted) and os.path.realpath(wanted) != os.path.realpath(loaded)
+
+
 def ensure_loaded() -> None:
     with _LOCK:
+        if _selection_changed():
+            logger.info("Model selection changed: unloading %s", os.path.basename(_STATE["path"]))
+            # Drop the old model first: both may not fit in memory. The GPU
+            # layer count is worked out again for the new file.
+            _STATE.update(model=None, path=None, error=None, offload_level=None)
         if _STATE["model"] is None:
             _load_sync()
 

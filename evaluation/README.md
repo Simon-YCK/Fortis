@@ -192,25 +192,32 @@ depth") that scores as correct because it names both keywords; the
 | 2026-12-21 baseline | 4B | v1 | 81% | 42% | 46% | 42% | 91% | 45% | 28.8 s |
 | 2026-12-22 ablation | 4B | v2-context | 83% | 81% | 4% | 0% | 100% | 42% | 19.9 s |
 | 2026-12-22 E-01 | 4B | v2 | 81% | 81% | 2% | 0% | 100% | 8% | 5.8 s |
-| 2026-12-21 baseline | 2B | v1 | 79% | 40% | 46% | 40% | 82% | 52% | 25.9 s |
+| 2026-12-21 baseline (**unreliable**, see below) | "2B" | v1 | 79% | 40% | 46% | 40% | 82% | 52% | 25.9 s |
 | 2026-12-22 E-01 | 2B | v2 | 75% | 75% | 2% | 0% | 100% | 22% | 3.2 s |
 | 2026-12-22 repeat | 2B | v2 | 75% | 75% | 2% | 0% | 100% | 22% | 2.8 s |
 
 Excluded: `results/_excluded/20261222-171302_qwen3.5-4b-metal-v2` (see
 above).
 
+**Correction (2026-12-26).** The 2026-12-21 run labelled 2B was almost
+certainly answered by 4B: it generated 135 characters/s, like 4B (129),
+while confirmed 2B runs reach 222 and 258. The cause is a model-switching
+fault in Fortis (T-10 in `docs/troubleshooting-log.md`), now fixed. The run
+is being repeated on a confirmed 2B; until then, do not use it as the 2B
+baseline.
+
 ## Snort rule generation (E-03)
 
-A separate evaluation for generated Snort rules: 24 requests in
-`snort_tasks.py`, each with synthetic attack traffic and similar harmless
-traffic.
+A separate evaluation for generated Snort rules: 44 requests in
+`snort_tasks.py` (24 development, 20 held-out), each with synthetic attack
+traffic and similar harmless traffic.
 
 ```bash
 # 1. On the machine that runs Fortis (no Snort needed); both modes in one run:
 .venv/bin/python -m evaluation.run_snort_eval --label qwen3.5-4b --expect-model 4B
 
 # 2. On Linux with a real Snort 2.9 (sudo apt-get install -y snort python3-scapy):
-python3 evaluation/score_snort_rules.py --self-test            # reference rules: 24/24
+python3 evaluation/score_snort_rules.py --self-test            # reference rules: 44/44
 python3 evaluation/score_snort_rules.py evaluation/snort_results/<folder>
 ```
 
